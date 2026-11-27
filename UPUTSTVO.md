@@ -1,0 +1,105 @@
+# Titlovi Studio — uputstvo
+
+Lokalni program za automatsko titlovanje videa i prevod titlova. Radi na tvom računaru,
+bez pretplate i bez plaćenih API-ja. Govor se prepoznaje lokalno (Whisper), a prevod je
+besplatan: Google (online) ili offline model (NLLB-200).
+
+## 1. Instalacija (jednom)
+
+### Mac
+1. Python 3.11–3.13: `brew install python@3.12`
+2. FFmpeg **sa libass podrškom**: `brew install ffmpeg-full`
+   > Običan `brew install ffmpeg` od 2025. nema `subtitles` filter, pa izvoz MP4 ne bi radio.
+   > Program sam pronalazi `ffmpeg-full`, nije potrebno menjati PATH.
+3. Dupli klik na **`start.command`** (ako Mac blokira: desni klik → Open).
+
+### Windows
+1. Python 3.12: `winget install Python.Python.3.12` (ili sa python.org, uz „Add to PATH“)
+2. FFmpeg: `winget install Gyan.FFmpeg` (može i `winget install ffmpeg`; to je ista „full“ verzija sa libass-om)
+3. Dupli klik na **`start.bat`**.
+
+Prvo pokretanje pravi `.venv` i instalira pakete (nekoliko minuta). Posle toga program
+se otvara za par sekundi na adresi **http://127.0.0.1:7860**, a browser se otvara sam.
+
+### Prvo titlovanje preuzima modele (samo jednom)
+| Model | Veličina | Kada |
+|---|---|---|
+| Whisper large-v3-turbo | ~1,6 GB | prvo prepoznavanje govora |
+| NLLB-200 600M (offline prevod, licenca CC-BY-NC: samo nekomercijalno) | ~620 MB | prvi offline prevod (ili kada Google ne radi) |
+
+Modeli se čuvaju u folderu `modeli/`.
+
+## 2. Rad u programu
+
+1. **Novi video**: prevuci MP4/MOV na levi panel (radi i vertikalni 9:16).
+2. Izaberi **jezik govora** (Automatski ili ručno) i **jezik titlova**. Ako izabereš drugi
+   jezik, titlovi se automatski prevode.
+3. Sačekaj prepoznavanje. Napredak se vidi preko videa.
+4. **Tekst**: titlovi su prikazani uživo preko videa. Klik na titl skače na to mesto u videu
+   i otvara izmenu. Enter čuva izmenu, Esc je poništava. Talasasto podvučene su reči koje je AI
+   prepoznao nesigurno. Gore su *Pronađi / Zameni sve*.
+5. **Stil**: 14 preseta ili ručno podešavanje.
+   - **Reels**: aktivna reč u boji, uvećana i „iskoči“
+   - **Marker**: kutija u boji iza reči koja se izgovara
+   - **Jedna reč**: reč po reč sa pop animacijom
+   - **Senka reči**: naredne reči su zatamnjene (karaoke)
+   - **Pisaća mašina**: reči se pojavljuju kako se izgovaraju
+   - **Neon**: sjaj oko slova
+   - **Pop linija**, **Klizanje**, **Bioskop**: animacija ulaska titla (pop, odozdo, pojavljivanje)
+   - **Nagib**: nakrivljen titl sa kutijom iza reči
+   - **Kutija**, **Dokumentarni**, **Sport**, **Moderno**
+
+   Sve se može podesiti i ručno: prikaz (aktivna reč / cela linija / reč po reč), ulazak linije,
+   naredne reči (prikaži / zatamni / sakrij), pop i kutija aktivne reči, sjaj, nagib, font,
+   veličina, pozicija, maks. reči i karaktera po titlu, boje, obrub, senka, pozadinska kutija,
+   VELIKA SLOVA, bez interpunkcije i razmak slova.
+6. **Prevod**: prevod na bilo koji ponuđeni jezik, prebacivanje Original/Prevod i
+   pretvaranje srpskog teksta u latinicu ili ćirilicu.
+7. **Izvezi** (gore desno): MP4 sa „zapečenim“ titlovima, SRT ili ASS.
+   MP4 se čuva i u `projekti/<projekat>/izvoz/`.
+
+Prečice: **Space** pusti/pauziraj, **← →** prethodni/sledeći titl.
+
+Sve izmene se čuvaju same. Projekti su u folderu `projekti/` i možeš im se vratiti kasnije.
+
+## 3. Podešavanja (⚙ gore desno)
+- **Whisper model**: `large-v3-turbo` (preporučeno), `large-v3` (najtačniji, sporiji),
+  `medium`, `small` (najbrži).
+- **Uređaj**: Automatski bira NVIDIA GPU (CUDA), zatim Apple GPU (Metal), pa procesor.
+  Ako GPU javi grešku (npr. fale cuBLAS/cuDNN), program sam pređe na procesor.
+- **Prevodilac**: Google (online, besplatno) ili Offline NLLB. Uz opciju *Rezerva*, kada
+  Google ne odgovara, prevod se automatski radi offline.
+- **Srpsko pismo**: latinica ili ćirilica. Whisper i Google često vraćaju ćirilicu, pa se
+  srpski tekst sam pretvara u izabrano pismo.
+- **Kvalitet izvoza**: Standardni (`veryfast`) ili Najbolji (`slow`). U oba slučaja je CRF 18.
+
+Podešavanja su u `podesavanja.json`.
+
+## 4. Fontovi
+U `fonts/` su OFL fontovi sa Google Fonts-a: Anton, Archivo Black, Big Shoulders Display,
+Teko, Familjen Grotesk, Schibsted Grotesk, **Onest** i **Unbounded**. Samo Onest i Unbounded
+imaju ćirilicu, i program upozori kada je tekst ćirilični, a font nema ćirilicu. Svi imaju
+č ć š ž đ. Licence su u `fonts/licence/`.
+
+Fontovi su pretvoreni u statične bold verzije sa imenima „TS …“, a za svaki je izmereno kako
+ga libass crta (`fonts/fonts.json`), da bi pregled u browseru izgledao kao gotov MP4.
+Ponovna izrada: `.venv/bin/python tools/build_fonts.py`.
+
+## 5. Rešavanje problema
+- **„FFmpeg nema libass“**: Mac `brew install ffmpeg-full`, Windows `winget install Gyan.FFmpeg`.
+  Može i ručno: stavi `ffmpeg`/`ffprobe` u folder `bin/` ili postavi `TITLOVI_FFMPEG=/putanja/ffmpeg`.
+- **Video se ne vidi u browseru** (HEVC/ProRes): program sam pravi lakši pregled `pregled.mp4`.
+  Izvoz se uvek radi iz originala.
+- **NVIDIA GPU na Windows-u**: za ubrzanje instaliraj CUDA 12 biblioteke:
+  `.venv\Scripts\pip install nvidia-cublas-cu12 nvidia-cudnn-cu12==9.*`. Bez njih radi na procesoru.
+- **Port 7860 je zauzet**: pokreni sa `TITLOVI_PORT=7861`.
+- **Posle izmene requirements.txt na Windows-u**: obriši `.venv\.req-ok` i ponovo pokreni `start.bat`.
+
+## 6. Testovi
+Server mora da radi:
+- `.venv/bin/python tools/test_e2e.py`: pravi probne videe (ffmpeg lavfi, i telefon sa
+  rotacijom), ubacuje lažne reči sa č ć š ž đ i ćirilicom, renderuje sve modove i izvlači PNG
+  frejmove u `test_izlaz/`.
+- `.venv/bin/python tools/test_govor.py video.mp4 en`: pravo prepoznavanje + Google i offline prevod.
+- `tools/test_preview.py` (zahteva Playwright): poređenje pregleda u browseru i libass rendera
+  na istom frejmu.

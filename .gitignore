@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+projekti/
+modeli/
+podesavanja.json
+test_izlaz/
+fonts/izvor/
+.DS_Store

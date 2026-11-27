@@ -1,0 +1,98 @@
+{
+  "anton": {
+    "key": "anton",
+    "label": "Anton",
+    "family": "TS Anton",
+    "file": "TS-anton.ttf",
+    "weight": 400,
+    "cyrillic": false,
+    "cap": 0.85938,
+    "size_ratio": 0.576,
+    "descent": 0.19,
+    "line_height": 1.0
+  },
+  "archivo-black": {
+    "key": "archivo-black",
+    "label": "Archivo Black",
+    "family": "TS Archivo Black",
+    "file": "TS-archivo-black.ttf",
+    "weight": 400,
+    "cyrillic": false,
+    "cap": 0.688,
+    "size_ratio": 0.74128,
+    "descent": 0.23,
+    "line_height": 1.0
+  },
+  "big-shoulders": {
+    "key": "big-shoulders",
+    "label": "Big Shoulders Display",
+    "family": "TS Big Shoulders Display",
+    "file": "TS-big-shoulders.ttf",
+    "weight": 800,
+    "cyrillic": false,
+    "cap": 0.8,
+    "size_ratio": 0.59375,
+    "descent": 0.22,
+    "line_height": 1.0
+  },
+  "teko": {
+    "key": "teko",
+    "label": "Teko",
+    "family": "TS Teko",
+    "file": "TS-teko.ttf",
+    "weight": 600,
+    "cyrillic": false,
+    "cap": 0.636,
+    "size_ratio": 0.69969,
+    "descent": 0.33,
+    "line_height": 1.0
+  },
+  "familjen": {
+    "key": "familjen",
+    "label": "Familjen Grotesk",
+    "family": "TS Familjen Grotesk",
+    "file": "TS-familjen.ttf",
+    "weight": 700,
+    "cyrillic": false,
+    "cap": 0.65,
+    "size_ratio": 0.8,
+    "descent": 0.18,
+    "line_height": 1.0
+  },
+  "schibsted": {
+    "key": "schibsted",
+    "label": "Schibsted Grotesk",
+    "family": "TS Schibsted Grotesk",
+    "file": "TS-schibsted.ttf",
+    "weight": 800,
+    "cyrillic": false,
+    "cap": 0.70312,
+    "size_ratio": 0.66845,
+    "descent": 0.185,
+    "line_height": 1.0
+  },
+  "onest": {
+    "key": "onest",
+    "label": "Onest",
+    "family": "TS Onest",
+    "file": "TS-onest.ttf",
+    "weight": 700,
+    "cyrillic": true,
+    "cap": 0.708,
+    "size_ratio": 0.64972,
+    "descent": 0.215,
+    "line_height": 1.0
+  },
+  "unbounded": {
+    "key": "unbounded",
+    "label": "Unbounded",
+    "family": "TS Unbounded",
+    "file": "TS-unbounded.ttf",
+    "weight": 700,
+    "cyrillic": true,
+    "cap": 0.75,
+    "size_ratio": 0.64667,
+    "descent": 0.185,
+    "line_height": 1.0
+  }
+}
