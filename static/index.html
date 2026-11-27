@@ -113,6 +113,7 @@ section.right { border-left: 1px solid var(--line); }
 .tl .blk:hover .h { background: rgba(255,255,255,.22); }
 .tl .ph { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; margin-left: -1px; pointer-events: none; z-index: 3; }
 .tl .ph::before { content: ""; position: absolute; top: 0; left: -5px; border: 6px solid transparent; border-top-color: #fff; }
+.transport, .tl, .tabs, .subs-head { -webkit-user-select: none; user-select: none; }
 .sel-sm { height: 26px; width: auto; padding: 0 6px; font-size: 12px; }
 .zoom { display: flex; align-items: center; gap: 4px; }
 .zoom input { width: 110px; }
@@ -1188,6 +1189,9 @@ $("#zoomFit").onclick = fitZoom;
 $("#zoomRange").oninput = e => { const fit = fitPps(); setZoom(fit * Math.pow(500 / fit, e.target.value / 100)); };
 new ResizeObserver(() => { if (S.fit) fitZoom(); else drawTl(); }).observe($("#tl"));
 $("#tl").addEventListener("scroll", drawTl);
+// pinch na touchpad-u (Safari: gesture*, Chrome: ctrl+točkić) ne sme da zumira celu stranicu — samo vremensku liniju
+["gesturestart", "gesturechange", "gestureend"].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
+document.addEventListener("wheel", e => { if (e.ctrlKey && !e.target.closest("#tl")) e.preventDefault(); }, { passive: false });
 $("#tl").addEventListener("wheel", e => {
   if (!(e.ctrlKey || e.metaKey)) return;
   e.preventDefault();
