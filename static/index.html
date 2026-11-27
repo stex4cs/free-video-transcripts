@@ -55,7 +55,7 @@ header { display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; 
 .exports-list a:hover { background: var(--panel-3); } .exports-list small { color: var(--faint); }
 
 /* ---------- layout ---------- */
-main { display: grid; grid-template-columns: 390px 1fr 340px; min-height: 0; position: relative; }
+main { display: grid; grid-template-columns: 390px minmax(0, 1fr) 340px; min-height: 0; min-width: 0; position: relative; }
 aside, section.right { background: var(--panel); min-height: 0; display: flex; flex-direction: column; }
 aside { border-right: 1px solid var(--line); }
 section.right { border-left: 1px solid var(--line); }
@@ -76,10 +76,10 @@ section.right { border-left: 1px solid var(--line); }
 .empty { color: var(--faint); padding: 8px 12px; font-size: 12px; }
 
 /* ---------- center ---------- */
-.center { display: grid; grid-template-rows: 1fr auto; min-height: 0; min-width: 0; background: #0d0d0e; }
+.center { display: grid; grid-template-rows: 1fr auto; min-height: 0; min-width: 0; background: #1a1a1d; }
 .stage { position: relative; min-height: 0; overflow: hidden; }
-.vwrap { position: absolute; background: #000; }
-.vwrap video { width: 100%; height: 100%; display: block; }
+.vwrap { position: absolute; background: transparent; box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 12px 32px rgba(0,0,0,.45); }
+.vwrap video { width: 100%; height: 100%; display: block; object-fit: cover; }
 .overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .sub { position: absolute; }
 .sub .txt { position: relative; text-align: center; white-space: normal; text-wrap: balance; overflow-wrap: break-word; }
@@ -89,6 +89,7 @@ section.right { border-left: 1px solid var(--line); }
 .sub .boxes div { position: absolute; }
 .sub .txt, .sub .txt * { paint-order: stroke fill; }
 .placeholder { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); text-align: center; }
+.placeholder[hidden] { display: none; }
 .placeholder h2 { color: var(--text); font-size: 18px; font-weight: 600; margin: 0 0 6px; }
 .status { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: min(420px, 90%); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 10px; padding: 18px; display: none; z-index: 5; }
 .status.on { display: block; }
@@ -96,11 +97,11 @@ section.right { border-left: 1px solid var(--line); }
 .status .bar { width: 100%; height: 6px; } .status .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; color: var(--faint); font-size: 12px; }
 .status.err h3 { color: var(--danger); }
 
-.transport { border-top: 1px solid var(--line); background: var(--panel); padding: 8px 12px 10px; }
-.tbar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.tc { font: 12px var(--mono); color: var(--muted); min-width: 150px; }
+.transport { border-top: 1px solid var(--line); background: var(--panel); padding: 8px 12px 10px; min-width: 0; }
+.tbar { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; min-width: 0; }
+.tc { font: 12px var(--mono); color: var(--muted); white-space: nowrap; }
 .tc b { color: var(--text); font-weight: 500; }
-.tl { position: relative; height: 132px; overflow-x: auto; overflow-y: hidden; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r); cursor: text; }
+.tl { position: relative; contain: inline-size; width: 100%; height: 132px; overflow-x: auto; overflow-y: hidden; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r); cursor: text; }
 .tl canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
 .tl-inner { position: relative; height: 100%; }
 .tl-subs { position: absolute; left: 0; top: 24px; height: 46px; width: 100%; }
@@ -128,7 +129,7 @@ section.right { border-left: 1px solid var(--line); }
 .grow { position: relative; display: grid; grid-template-columns: 1fr 28px; gap: 3px 6px; padding: 9px 8px 10px 14px; border-left: 3px solid transparent; border-bottom: 1px solid #212125; cursor: pointer; }
 .grow:hover { background: var(--panel-2); }
 .grow.on { background: #1c2232; border-left-color: var(--accent); }
-.grow .meta { display: flex; align-items: center; gap: 2px; font: 11px var(--mono); color: var(--faint); }
+.grow .meta { display: flex; align-items: center; gap: 2px; font: 11px var(--mono); color: var(--faint); white-space: nowrap; min-width: 0; }
 .grow .tin { width: 64px; height: 20px; padding: 0 4px; background: transparent; border: 1px solid transparent; border-radius: 4px; font: 11px var(--mono); color: var(--faint); }
 .grow .tin:hover { border-color: var(--line-2); }
 .grow .tin:focus { background: var(--panel-3); color: var(--text); border-color: var(--accent); outline: none; }
@@ -149,6 +150,43 @@ section.right { border-left: 1px solid var(--line); }
 .hint { padding: 7px 14px; font-size: 11px; color: var(--faint); border-top: 1px solid var(--line); }
 .drawer { position: absolute; left: 0; top: 0; bottom: 0; width: 390px; background: var(--panel); border-right: 1px solid var(--line); z-index: 20; display: none; flex-direction: column; box-shadow: 12px 0 30px rgba(0,0,0,.35); }
 .drawer.on { display: flex; }
+@media (max-width: 1440px) { main { grid-template-columns: 330px minmax(0, 1fr) 310px; } .drawer { width: 330px; } }
+.cpick { display: inline-flex; align-items: center; gap: 0; border: 1px solid var(--line-2); border-radius: var(--r); background: var(--panel-2); height: 28px; flex: none; }
+.cpick .sw { width: 26px; height: 26px; border: 0; border-radius: 5px 0 0 5px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); cursor: pointer; }
+.cpick .hex { width: 74px; height: 26px; border: 0; background: transparent; font: 12px var(--mono); padding: 0 6px; text-transform: uppercase; }
+.cpick .hex:focus { outline: none; }
+.cpick:focus-within { border-color: var(--accent); }
+.nat { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.cpop { position: fixed; z-index: 80; width: 236px; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 10px; padding: 10px; box-shadow: 0 14px 30px rgba(0,0,0,.5); display: none; }
+.cpop.on { display: block; }
+.cpop .pal { display: grid; grid-template-columns: repeat(9, 1fr); gap: 5px; }
+.cpop .pal button { aspect-ratio: 1; border: 0; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); cursor: pointer; padding: 0; }
+.cpop .pal button:hover { transform: scale(1.12); }
+.cpop .pal button.on { box-shadow: 0 0 0 2px var(--panel-2), 0 0 0 3px var(--accent); }
+.cpop h5 { margin: 10px 0 6px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+.cpop .row2 { display: flex; gap: 6px; margin-top: 10px; }
+.cpop .row2 input { flex: 1; font-family: var(--mono); text-transform: uppercase; }
+.vin { width: 54px !important; height: 24px !important; padding: 0 5px !important; font: 11px var(--mono) !important; color: var(--muted); text-align: right; background: transparent !important; border-color: transparent !important; flex: none; }
+.vin:hover { border-color: var(--line-2) !important; } .vin:focus { color: var(--text); background: var(--panel-2) !important; border-color: var(--accent) !important; }
+.sec h4 { display: flex; align-items: center; justify-content: space-between; }
+.sec h4 .btn { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.preset .x { position: absolute; top: 3px; right: 4px; width: 18px; height: 18px; border-radius: 4px; display: none; place-items: center; color: var(--muted); font-size: 13px; line-height: 1; }
+.preset:hover .x { display: grid; } .preset .x:hover { background: var(--panel-3); color: var(--danger); }
+.sublabel { font-size: 11px; color: var(--faint); margin: 12px 0 6px; }
+.overlay .sub { pointer-events: auto; cursor: grab; }
+.overlay .sub:hover { outline: 1px dashed rgba(255,255,255,.55); outline-offset: 6px; }
+.overlay.dragging .sub { cursor: grabbing; outline: 1px solid rgba(77,141,255,.9); outline-offset: 6px; }
+.guide { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(77,141,255,.9); pointer-events: none; display: none; z-index: 4; }
+.guide.on { display: block; }
+.grow.sel { background: #24314f; }
+.grow.sel.on { background: #283a60; }
+.grow .mvs { margin-left: auto; display: none; gap: 2px; }
+.grow:hover .mvs { display: flex; }
+.grow .mvs button { height: 20px; padding: 0 6px; border: 1px solid var(--line-2); background: var(--panel-2); border-radius: 4px; font-size: 11px; color: var(--muted); }
+.grow .mvs button:hover { color: var(--text); border-color: #4a4a52; }
+.selbar { display: flex; align-items: center; gap: 6px; padding: 7px 10px 7px 14px; background: #1f2a44; border-bottom: 1px solid #33456e; font-size: 12px; }
+.selbar[hidden] { display: none; }
+.selbar span { margin-right: auto; color: #c9d6f5; }
 .ctx { position: fixed; z-index: 70; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 8px; padding: 5px; min-width: 230px; box-shadow: 0 12px 28px rgba(0,0,0,.45); display: none; }
 .ctx.on { display: block; }
 .ctx button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 7px 10px; border: 0; background: none; border-radius: 6px; text-align: left; font-size: 12.5px; }
@@ -250,8 +288,9 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
         <button class="btn sm" id="btnReplace">Zameni sve</button>
       </div>
       <div class="manual" id="manualChip" hidden>Titlovi su ručno podeljeni.<button class="btn sm" id="btnAuto">Vrati automatsku podelu</button></div>
+      <div class="selbar" id="selBar" hidden><span id="selCount"></span><button class="btn sm" id="selMerge">Spoji</button><button class="btn sm" id="selSplit">Razdvoji ▾</button><button class="btn sm danger" id="selDel">Obriši</button><button class="btn ghost sm" id="selClear" title="Poništi izbor">✕</button></div>
       <div class="glist" id="glist"><div class="empty">Titlovi će se pojaviti ovde posle prepoznavanja govora.</div></div>
-      <div class="hint">Enter deli titl na mestu kursora · Backspace na početku spaja sa prethodnim · ⋮ za još opcija</div>
+      <div class="hint">Enter deli titl · Backspace na početku spaja · ↑/↓ prebacuje reč · ⌘/Shift-klik bira više titlova · titl na videu se prevlači mišem</div>
     </aside>
 
     <div class="drawer" id="drawer">
@@ -270,7 +309,7 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
         <div class="placeholder" id="placeholder"><div><h2>Ubaci video za titlovanje</h2>Prevuci MP4 ili MOV na levi panel.<br>Govor se prepoznaje lokalno, bez interneta i pretplate.</div></div>
         <div class="vwrap" id="vwrap" hidden>
           <video id="video" playsinline preload="auto"></video>
-          <div class="overlay" id="overlay"></div>
+          <div class="overlay" id="overlay"></div><div class="guide" id="guide"></div>
         </div>
         <div class="status" id="status">
           <h3 id="stTitle">Obrada</h3>
@@ -300,14 +339,15 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
       </div>
 
       <div class="tabpane on" id="tab-style">
-        <div class="sec"><h4>Preseti</h4><div class="presets" id="presets"></div></div>
+        <div class="sec"><h4>Preseti <button class="btn ghost sm" id="btnSavePreset" title="Sačuvaj trenutni stil kao svoj preset">+ Sačuvaj moj stil</button></h4><div id="myWrap" hidden><div class="presets" id="myPresets"></div><div class="sublabel">Ugrađeni</div></div><div class="presets" id="presets"></div></div>
         <div class="sec">
           <h4>Prikaz</h4>
-          <div class="field"><label>Animacija</label><div class="seg" id="modeSeg"><button data-mode="karaoke">Aktivna reč</button><button data-mode="static">Cela linija</button><button data-mode="word">Reč po reč</button></div></div>
+          <div class="field"><label>Animacija</label><div class="seg" id="modeSeg"><button data-mode="karaoke" title="Cela linija, reč koja se izgovara je istaknuta">Karaoke</button><button data-mode="static" title="Cela linija bez isticanja">Linija</button><button data-mode="word" title="Jedna po jedna reč">Reč po reč</button></div></div>
           <div class="note" id="cyrNote">Ovaj font nema ćirilicu, a tekst je na ćirilici. Izaberi Onest ili Unbounded, ili prebaci tekst u latinicu (tab Prevod).</div>
           <div class="field"><label>Font</label><div class="ctl"><select id="s_font"></select></div></div>
           <div class="field"><label>Veličina</label><div class="ctl"><input type="range" id="s_size" min="1.5" max="14" step="0.1"><span class="val" id="v_size"></span></div></div>
-          <div class="field"><label>Pozicija</label><div class="ctl"><input type="range" id="s_posY" min="8" max="97" step="0.5"><span class="val" id="v_posY"></span></div></div>
+          <div class="field"><label>Vertikalno</label><div class="ctl"><input type="range" id="s_posY" min="8" max="97" step="0.5"><span class="val" id="v_posY"></span></div></div>
+          <div class="field"><label>Horizontalno</label><div class="ctl"><input type="range" id="s_posX" min="10" max="90" step="0.5"><span class="val" id="v_posX"></span></div></div>
           <div class="field"><label>Razmak slova</label><div class="ctl"><input type="range" id="s_spacing" min="-5" max="25" step="0.5"><span class="val" id="v_spacing"></span></div></div>
           <div class="field"><label>Maks. reči</label><div class="ctl"><input type="number" id="s_maxWords" min="1" max="20"><label style="color:var(--muted);font-size:12px;margin-left:8px">karaktera</label><input type="number" id="s_maxChars" min="4" max="80"></div></div>
           <div class="field"><label>Tekst</label><div class="ctl checks"><label><input type="checkbox" id="s_uppercase">VELIKA SLOVA</label><label><input type="checkbox" id="s_noPunct">Bez interpunkcije</label></div></div>
@@ -315,27 +355,31 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
         <div class="sec">
           <h4>Animacija i efekti</h4>
           <div class="field"><label>Ulazak linije</label><div class="seg" data-key="entrance"><button data-val="none">Bez</button><button data-val="fade" title="Pojavljivanje">Pojava</button><button data-val="slide">Klizanje</button><button data-val="pop">Pop</button></div></div>
+          <div class="field" id="f_entMs"><label>Trajanje ulaza</label><div class="ctl"><input type="range" id="s_entranceMs" min="60" max="800" step="10"><span class="val" id="v_entranceMs"></span></div></div>
           <div class="field" id="f_upcoming"><label>Naredne reči</label><div class="seg" data-key="upcoming"><button data-val="show">Prikaži</button><button data-val="dim">Zatamni</button><button data-val="hide">Sakrij</button></div></div>
+          <div class="field" id="f_dim"><label>Zatamnjenje</label><div class="ctl"><input type="range" id="s_dimOpacity" min="0.05" max="0.9" step="0.05"><span class="val" id="v_dimOpacity"></span></div></div>
           <div class="field" id="f_activeFx"><label>Aktivna reč</label><div class="ctl checks"><label><input type="checkbox" id="s_activePop">Pop animacija</label><label><input type="checkbox" id="s_activeBox">Kutija iza reči</label></div></div>
-          <div class="field" id="f_activeBox"><label>Kutija reči</label><div class="ctl"><input type="color" id="s_activeBoxColor"><input type="range" id="s_activeBoxOpacity" min="0.1" max="1" step="0.05" title="Prozirnost"><input type="range" id="s_activeBoxPad" min="0" max="40" step="1" title="Razmak"><span class="val" id="v_activeBoxPad"></span></div></div>
+          <div class="field" id="f_activeBox"><label>Kutija reči</label><div class="ctl"><span class="cpick" data-key="activeBoxColor"><button type="button" class="sw" title="Izaberi boju"></button><input class="hex" spellcheck="false" maxlength="7" aria-label="Boja (#HEX)"></span><input type="color" id="s_activeBoxColor" class="nat" tabindex="-1"></div></div>
+          <div class="field f_ab"><label>Prozirnost kutije</label><div class="ctl"><input type="range" id="s_activeBoxOpacity" min="0.1" max="1" step="0.05"><span class="val" id="v_activeBoxOpacity"></span></div></div>
+          <div class="field f_ab"><label>Razmak kutije</label><div class="ctl"><input type="range" id="s_activeBoxPad" min="0" max="40" step="1"><span class="val" id="v_activeBoxPad"></span></div></div>
           <div class="field"><label>Sjaj obruba</label><div class="ctl"><input type="range" id="s_glow" min="0" max="30" step="0.5"><span class="val" id="v_glow"></span></div></div>
           <div class="field"><label>Nagib</label><div class="ctl"><input type="range" id="s_rotate" min="-15" max="15" step="0.5"><span class="val" id="v_rotate"></span></div></div>
         </div>
         <div class="sec">
           <h4>Boje</h4>
-          <div class="field"><label>Tekst</label><div class="ctl"><input type="color" id="s_color"><span class="val" id="v_color"></span></div></div>
-          <div class="field" id="f_active"><label>Aktivna reč</label><div class="ctl"><input type="color" id="s_activeColor"><input type="range" id="s_activeScale" min="100" max="135" step="1" title="Uvećanje"><span class="val" id="v_activeScale"></span></div></div>
+          <div class="field"><label>Tekst</label><div class="ctl"><span class="cpick" data-key="color"><button type="button" class="sw" title="Izaberi boju"></button><input class="hex" spellcheck="false" maxlength="7" aria-label="Boja (#HEX)"></span><input type="color" id="s_color" class="nat" tabindex="-1"></div></div>
+          <div class="field" id="f_active"><label>Aktivna reč</label><div class="ctl"><span class="cpick" data-key="activeColor"><button type="button" class="sw" title="Izaberi boju"></button><input class="hex" spellcheck="false" maxlength="7" aria-label="Boja (#HEX)"></span><input type="color" id="s_activeColor" class="nat" tabindex="-1"><input type="range" id="s_activeScale" min="100" max="135" step="1" title="Uvećanje"><span class="val" id="v_activeScale"></span></div></div>
         </div>
         <div class="sec" id="sec_outline">
           <h4>Obrub i senka</h4>
-          <div class="field"><label>Obrub</label><div class="ctl"><input type="color" id="s_outlineColor"><input type="range" id="s_outline" min="0" max="25" step="0.5"><span class="val" id="v_outline"></span></div></div>
-          <div class="field"><label>Senka</label><div class="ctl"><input type="color" id="s_shadowColor"><input type="range" id="s_shadow" min="0" max="25" step="0.5"><span class="val" id="v_shadow"></span></div></div>
+          <div class="field"><label>Obrub</label><div class="ctl"><span class="cpick" data-key="outlineColor"><button type="button" class="sw" title="Izaberi boju"></button><input class="hex" spellcheck="false" maxlength="7" aria-label="Boja (#HEX)"></span><input type="color" id="s_outlineColor" class="nat" tabindex="-1"><input type="range" id="s_outline" min="0" max="25" step="0.5"><span class="val" id="v_outline"></span></div></div>
+          <div class="field"><label>Senka</label><div class="ctl"><span class="cpick" data-key="shadowColor"><button type="button" class="sw" title="Izaberi boju"></button><input class="hex" spellcheck="false" maxlength="7" aria-label="Boja (#HEX)"></span><input type="color" id="s_shadowColor" class="nat" tabindex="-1"><input type="range" id="s_shadow" min="0" max="25" step="0.5"><span class="val" id="v_shadow"></span></div></div>
           <div class="field"><label>Prozirnost senke</label><div class="ctl"><input type="range" id="s_shadowOpacity" min="0" max="1" step="0.05"><span class="val" id="v_shadowOpacity"></span></div></div>
         </div>
         <div class="sec">
           <h4>Pozadinska kutija</h4>
           <div class="field"><label>Uključena</label><div class="ctl"><input type="checkbox" id="s_box"><span style="color:var(--faint);font-size:12px">(zamenjuje obrub)</span></div></div>
-          <div class="field"><label>Boja</label><div class="ctl"><input type="color" id="s_boxColor"><input type="range" id="s_boxOpacity" min="0.1" max="1" step="0.05"><span class="val" id="v_boxOpacity"></span></div></div>
+          <div class="field"><label>Boja</label><div class="ctl"><span class="cpick" data-key="boxColor"><button type="button" class="sw" title="Izaberi boju"></button><input class="hex" spellcheck="false" maxlength="7" aria-label="Boja (#HEX)"></span><input type="color" id="s_boxColor" class="nat" tabindex="-1"><input type="range" id="s_boxOpacity" min="0.1" max="1" step="0.05"><span class="val" id="v_boxOpacity"></span></div></div>
           <div class="field"><label>Unutrašnji razmak</label><div class="ctl"><input type="range" id="s_boxPad" min="5" max="60" step="1"><span class="val" id="v_boxPad"></span></div></div>
         </div>
       </div>
@@ -398,6 +442,17 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
 </div>
 <div class="toast" id="toast"></div>
 <div class="ctx" id="ctx"></div>
+<div class="cpop" id="cpop"><div class="pal" id="cpPal"></div><h5>Poslednje korišćene</h5><div class="pal" id="cpRecent"></div><div class="row2"><input type="text" id="cpHex" maxlength="7" spellcheck="false" placeholder="#FFFFFF"><button class="btn sm" id="cpNative" title="Sistemski izbor boje">Više…</button></div></div>
+<div class="modal-bg" id="presetModal">
+  <div class="modal">
+    <header><h3>Sačuvaj moj stil</h3></header>
+    <div class="body">
+      <p style="margin:0 0 12px;color:var(--muted);font-size:12px">Trenutni izgled (font, boje, animacije, pozicija…) se čuva kao preset koji možeš da koristiš u svim projektima.</p>
+      <div class="field"><label>Naziv</label><input type="text" id="presetName" maxlength="40" placeholder="npr. Moj reels"></div>
+    </div>
+    <div class="foot"><button class="btn" data-close>Odustani</button><button class="btn primary" id="presetGo">Sačuvaj</button></div>
+  </div>
+</div>
 
 <!-- pomeranje svih titlova -->
 <div class="modal-bg" id="shiftModal">
@@ -598,7 +653,7 @@ let lastKey = "";
 function layoutVideo() {
   const p = S.project; if (!p || !p.video) return;
   const stage = $("#stage"), W = stage.clientWidth - 32, H = stage.clientHeight - 32;
-  const ar = p.video.width / p.video.height;
+  const ar = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : p.video.width / p.video.height;
   let w = W, h = W / ar; if (h > H) { h = H; w = H * ar; }
   const vw = $("#vwrap");
   Object.assign(vw.style, { width: w + "px", height: h + "px", left: (stage.clientWidth - w) / 2 + "px", top: (stage.clientHeight - h) / 2 + "px" });
@@ -619,8 +674,8 @@ function frameState(t) {
   const a = k <= 0 ? g.s : g.words[k].s;                // početak eventa
   const tau = (t - a) * 1000, off = (a - g.s) * 1000;
   const ent = st.mode === "word" ? "none" : st.entrance;
-  const rem = FX.ENTRANCE_MS - off, animEnt = ent !== "none" && rem > 0;
-  const p = animEnt ? lerp(off / FX.ENTRANCE_MS, 1, tau / rem) : 1;   // napredak ulaska 0..1
+  const EMS = Math.max(20, +st.entranceMs || FX.ENTRANCE_MS), rem = EMS - off, animEnt = ent !== "none" && rem > 0;
+  const p = animEnt ? lerp(off / EMS, 1, tau / rem) : 1;   // napredak ulaska 0..1
   const hl = !!st.activeBox && st.mode !== "static";
   const s = { gi, k, opacity: 1, dy: 0, lineScale: 1, activeScale: hl ? 1 : st.activeScale / 100, wordScale: 1, hl, animating: false };
   if (animEnt && p < 1) s.animating = true;
@@ -655,7 +710,7 @@ function renderOverlay(force) {
   const margin = Math.round(V.width * 0.05);
   const L = fs.lineScale;                 // pop linije skalira slova (ne obrub), kao \fscx u libass-u
   const sub = document.createElement("div"); sub.className = "sub";
-  sub.style.left = px(margin) + "px"; sub.style.width = px(V.width - 2 * margin) + "px";
+  sub.style.left = px((st.posX ?? 50) / 100 * V.width - (V.width - 2 * margin) / 2) + "px"; sub.style.width = px(V.width - 2 * margin) + "px";
   const glow = !st.box && st.outline > 0 ? st.glow / 100 * F : 0;
 
   // sloj teksta; kod sjaja: zadnji sloj = zamućen obrub, prednji = samo slova (libass \blur muti obrub)
@@ -682,7 +737,7 @@ function renderOverlay(force) {
       if (i) inn.appendChild(document.createTextNode(" "));
       const active = st.mode === "karaoke" && i === fs.k;
       const up = st.mode === "karaoke" && i > fs.k ? st.upcoming : "show";
-      const op = up === "dim" ? FX.DIM : 1;
+      const op = up === "dim" ? (st.dimOpacity ?? FX.DIM) : 1;
       const sp = add(w.w, active ? st.activeColor : st.color, st.outlineColor, op, up === "hide");
       if (active && fs.hl) sp.style.webkitTextStroke = "0";   // reč u kutiji bez obruba (\bord0)
       if (active) { sp.style.fontSize = (fs.activeScale * 100) + "%"; sp.dataset.active = "1"; }
@@ -756,7 +811,7 @@ video.addEventListener("play", () => $("#playIco").innerHTML = '<path d="M7 4h4v
 video.addEventListener("pause", () => $("#playIco").innerHTML = '<path d="M7 4l13 8-13 8z"/>');
 video.addEventListener("loadedmetadata", () => { layoutVideo(); if (S.fit) fitZoom(); video.playbackRate = +$("#speed").value; });
 $("#btnPlay").onclick = () => video.paused ? video.play() : video.pause();
-video.addEventListener("click", () => video.paused ? video.play() : video.pause());
+video.addEventListener("click", () => { if (performance.now() - (S.noClick || 0) < 400) return; video.paused ? video.play() : video.pause(); });
 $("#speed").onchange = () => { video.playbackRate = +$("#speed").value; };
 $("#btnProjects").onclick = () => $("#drawer").classList.toggle("on");
 
@@ -776,6 +831,7 @@ document.addEventListener("keydown", e => {
     if (i >= 0) video.currentTime = G[i].s + 0.001;
   }
   if (e.key === "s" || e.key === "S") { e.preventDefault(); splitAtPlayhead(); }
+  if ((e.key === "Delete" || e.key === "Backspace") && S.sel.size) { e.preventDefault(); deleteGroups([...S.sel]); }
 });
 
 /* ---------------------------------------------------------------- istorija (undo / redo) */
@@ -783,7 +839,7 @@ const H = { undo: [], redo: [] };
 const snapshot = () => JSON.stringify({ w: S.words, m: !!S.manual });
 function updUndo() { $("#btnUndo").disabled = !H.undo.length; $("#btnRedo").disabled = !H.redo.length; }
 function resetHistory() { H.undo = []; H.redo = []; updUndo(); }
-function commitEdit() { S.dirtyWords = true; commitWords(); rebuild(); scheduleSave(); }
+function commitEdit() { S.dirtyWords = true; commitWords(); S.sel.clear(); rebuild(); scheduleSave(); }
 /** Svaka izmena teksta/vremena ide kroz mutate: snimak za undo -> izmena -> čuvanje. fn vraća false = ništa. */
 function mutate(fn) {
   if (!S.project) return false;
@@ -970,6 +1026,11 @@ function rowMenu(gi, x, y) {
     { label: "Spoji sa prethodnim", disabled: gi === 0, run: () => mergeNext(gi - 1) },
     { label: "Spoji sa sledećim", disabled: gi >= S.groups.length - 1, run: () => mergeNext(gi) },
     "-",
+    { label: "Prebaci prvu reč u titl iznad", disabled: gi === 0, run: () => moveWordUp(gi) },
+    { label: "Prebaci poslednju reč u titl ispod", disabled: gi >= S.groups.length - 1, run: () => moveWordDown(gi) },
+    { label: "Razdvoji po pravilima stila", disabled: g.words.length < 2, run: () => splitGroups([gi], "rules") },
+    { label: "Razdvoji na pojedinačne reči", disabled: g.words.length < 2, run: () => splitGroups([gi], "words") },
+    "-",
     { label: "Dodaj titl posle", run: () => addGroupAt(g.e + 0.02) },
     { label: "Obriši titl", danger: true, run: () => deleteGroup(gi) },
   ]);
@@ -990,11 +1051,13 @@ function renderList() {
   S.groups.forEach((g, i) => {
     const row = document.createElement("div"); row.className = "grow"; row.dataset.i = i;
     const html = g.words.map(w => { const r = S.words[w.idx]; return `<span class="w${r.p !== undefined && r.p < 0.5 ? " lo" : ""}"${r.p !== undefined && r.p < 0.5 ? ' title="Nesigurno prepoznato"' : ""}>${esc(r.w)}</span>`; }).join(" ");
-    row.innerHTML = `<div class="meta"><input class="tin" data-k="s" value="${fmt(g.s, 2)}" spellcheck="false" title="Početak"><span>–</span><input class="tin" data-k="e" value="${fmt(g.e, 2)}" spellcheck="false" title="Kraj"><span class="dur">${(g.e - g.s).toFixed(1)} s</span></div><div class="e" spellcheck="false">${html}</div><button class="more" title="Opcije">⋮</button>`;
+    row.innerHTML = `<div class="meta"><input class="tin" data-k="s" value="${fmt(g.s, 2)}" spellcheck="false" title="Početak"><span>–</span><input class="tin" data-k="e" value="${fmt(g.e, 2)}" spellcheck="false" title="Kraj"><span class="dur">${(g.e - g.s).toFixed(1)} s</span><span class="mvs"><button class="mv" data-d="up" title="Prebaci prvu reč u titl iznad"${i === 0 ? " disabled" : ""}>↑ reč</button><button class="mv" data-d="dn" title="Prebaci poslednju reč u titl ispod"${i === S.groups.length - 1 ? " disabled" : ""}>reč ↓</button></span></div><div class="e" spellcheck="false">${html}</div><button class="more" title="Opcije">⋮</button>`;
+    if (S.sel.has(i)) row.classList.add("sel");
     frag.appendChild(row);
   });
   box.innerHTML = ""; box.appendChild(frag);
   S.activeGroup = -2; setActiveRow(findGroup(video.currentTime));
+  renderSelBar();
 }
 function setActiveRow(gi) {
   if (gi === S.activeGroup) return;
@@ -1045,6 +1108,9 @@ $("#glist").addEventListener("click", e => {
   const row = e.target.closest(".grow"); if (!row) return;
   const gi = +row.dataset.i, g = S.groups[gi]; if (!g) return;
   if (e.target.closest(".more")) { const r = e.target.getBoundingClientRect(); rowMenu(gi, r.left - 200, r.bottom + 2); return; }
+  const mv = e.target.closest(".mv"); if (mv) { mv.dataset.d === "up" ? moveWordUp(gi) : moveWordDown(gi); return; }
+  if (e.metaKey || e.ctrlKey || e.shiftKey) { e.preventDefault(); selectRow(gi, e.shiftKey); return; }
+  if (S.sel.size) { S.sel.clear(); $$("#glist .grow.sel").forEach(r => r.classList.remove("sel")); renderSelBar(); }
   if (e.target.closest(".tin")) return;
   const ed = row.querySelector(".e");
   if (ed.isContentEditable) return;
@@ -1229,14 +1295,14 @@ async function loadWave(id) {
 }
 
 /* ---------------------------------------------------------------- stil */
-const NUM = { size: v => v.toFixed(1) + "%", posY: v => v.toFixed(0) + "%", spacing: v => v.toFixed(1), activeScale: v => v + "%", outline: v => v.toFixed(1), shadow: v => v.toFixed(1), shadowOpacity: v => Math.round(v * 100) + "%", boxOpacity: v => Math.round(v * 100) + "%", boxPad: v => v + "", activeBoxPad: v => v + "", glow: v => v.toFixed(1), rotate: v => v.toFixed(1) + "°" };
+const NUM = { size: v => v.toFixed(1) + "%", posY: v => v.toFixed(0) + "%", spacing: v => v.toFixed(1), activeScale: v => v + "%", outline: v => v.toFixed(1), shadow: v => v.toFixed(1), shadowOpacity: v => Math.round(v * 100) + "%", boxOpacity: v => Math.round(v * 100) + "%", boxPad: v => v + "", activeBoxPad: v => v + "", activeBoxOpacity: v => Math.round(v * 100) + "%", glow: v => v.toFixed(1), rotate: v => v.toFixed(1) + "°", posX: v => v.toFixed(0) + "%", entranceMs: v => Math.round(v) + " ms", dimOpacity: v => Math.round(v * 100) + "%" };
 function bindStyle() {
   $("#s_font").innerHTML = Object.entries(S.meta.fonts).map(([k, f]) => `<option value="${k}">${esc(f.label)}${f.cyrillic ? " · ćirilica" : ""}</option>`).join("");
   $$("[id^=s_]").forEach(el => {
     const key = el.id.slice(2);
     el.addEventListener("input", () => {
       if (!S.style) return;
-      let v = el.type === "checkbox" ? el.checked : (el.type === "range" || el.type === "number") ? parseFloat(el.value) : el.value;
+      let v = el.type === "checkbox" ? el.checked : (el.type === "range" || el.type === "number") ? parseFloat(el.value) : el.type === "color" ? el.value.toUpperCase() : el.value;
       if (el.type === "number" && !(v > 0)) return;
       S.style[key] = v; syncStyleLabels();
       if (["maxWords", "maxChars", "uppercase", "noPunct"].includes(key)) rebuild(); else { lastKey = ""; renderOverlay(true); updateCyrNote(); }
@@ -1252,13 +1318,13 @@ function bindStyle() {
   $$("#presets .preset").forEach(b => b.onclick = () => { if (!S.style) return; applyPreset(b.dataset.p); });
 }
 function applyPreset(id) {
-  const p = PRESETS.find(x => x.id === id); if (!p) return;
+  const p = allPresets().find(x => x.id === id); if (!p) return;
   S.style = { ...S.meta.default_style, ...p.style };
   syncStyleUI(); rebuild(); scheduleSave();
 }
 function markPreset() {
-  const m = PRESETS.find(p => Object.entries(p.style).every(([k, v]) => S.style[k] === v));
-  $$("#presets .preset").forEach(b => b.classList.toggle("on", !!m && b.dataset.p === m.id));
+  const m = allPresets().find(p => Object.entries(p.style).every(([k, v]) => k === "posX" || S.style[k] === v));
+  $$("#presets .preset, #myPresets .preset").forEach(b => b.classList.toggle("on", !!m && b.dataset.p === m.id));
 }
 function syncStyleUI() {
   const st = S.style; if (!st) return;
@@ -1267,8 +1333,11 @@ function syncStyleUI() {
 }
 function syncStyleLabels() {
   const st = S.style;
-  for (const [k, f] of Object.entries(NUM)) { const el = $("#v_" + k); if (el) el.textContent = f(+st[k]); }
-  $("#v_color").textContent = st.color.toUpperCase();
+  for (const [k, f] of Object.entries(NUM)) {
+    const el = $("#v_" + k); if (!el) continue;
+    if (el.tagName === "INPUT") { if (document.activeElement !== el) el.value = f(+st[k]); } else el.textContent = f(+st[k]);
+  }
+  syncCpicks();
   $$("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === st.mode));
   $$(".seg[data-key]").forEach(sg => $$("button", sg).forEach(b => b.classList.toggle("on", st[sg.dataset.key] === b.dataset.val)));
   $("#f_active").style.display = st.mode === "karaoke" ? "" : "none";
@@ -1276,12 +1345,236 @@ function syncStyleLabels() {
   $("#f_upcoming").style.display = st.mode === "karaoke" ? "" : "none";
   $("#f_activeFx").style.display = st.mode === "static" ? "none" : "";
   $("#f_activeBox").style.display = st.activeBox && st.mode !== "static" ? "" : "none";
+  $$(".f_ab").forEach(f => f.style.display = st.activeBox && st.mode !== "static" ? "" : "none");
+  $("#f_entMs").style.display = st.mode !== "word" && st.entrance !== "none" ? "" : "none";
+  $("#f_dim").style.display = st.mode === "karaoke" && st.upcoming === "dim" ? "" : "none";
   $("#sec_outline").style.opacity = st.box ? .45 : 1;
 }
 function updateCyrNote() {
   const f = S.style && fontInfo(S.style.font);
   const cyr = S.words.length && isCyr(S.words.slice(0, 80).map(w => w.w).join(" "));
   $("#cyrNote").classList.toggle("on", !!(f && cyr && !f.cyrillic));
+}
+
+/* ---------------------------------------------------------------- birač boja (#HEX, paleta, poslednje boje) */
+const PALETTE = ["#FFFFFF", "#E6E6E6", "#BDBDBD", "#8A8A8A", "#555555", "#2B2B2B", "#111111", "#000000", "#FFF3B0",
+  "#FFD60A", "#FFB000", "#FF7A00", "#FF5A36", "#FF2E63", "#E0115F", "#FF4FD8", "#B84DFF", "#7C5CFF",
+  "#3D7BFF", "#00A3FF", "#3DF2FF", "#00D1B2", "#2EE59D", "#8CE33D", "#C6FF3D", "#7CF29A", "#FFB8F1"];
+let cpKey = null;
+function normHex(v) {
+  v = String(v || "").trim(); if (!v) return null;
+  if (!v.startsWith("#")) v = "#" + v;
+  if (/^#[0-9a-f]{3}$/i.test(v)) v = "#" + v.slice(1).split("").map(c => c + c).join("");
+  return /^#[0-9a-f]{6}$/i.test(v) ? v.toUpperCase() : null;
+}
+function recentColors() { try { return JSON.parse(localStorage.getItem("ts_recent_colors") || "[]"); } catch { return []; } }
+function pushRecent(hex) {
+  try { const r = [hex, ...recentColors().filter(x => x !== hex)].slice(0, 9); localStorage.setItem("ts_recent_colors", JSON.stringify(r)); } catch { }
+}
+function setColor(key, hex, remember = true) {
+  hex = normHex(hex); if (!hex || !S.style) return;
+  const inp = $("#s_" + key); inp.value = hex.toLowerCase();
+  inp.dispatchEvent(new Event("input", { bubbles: true }));
+  if (remember) pushRecent(hex);
+  renderCpop();
+}
+function syncCpicks() {
+  if (!S.style) return;
+  $$(".cpick").forEach(c => {
+    const v = (S.style[c.dataset.key] || "#FFFFFF").toUpperCase();
+    c.querySelector(".sw").style.background = v;
+    const hx = c.querySelector(".hex"); if (document.activeElement !== hx) hx.value = v;
+  });
+}
+function renderCpop() {
+  if (!cpKey || !S.style) return;
+  const cur = (S.style[cpKey] || "").toUpperCase();
+  const sw = list => list.map(c => `<button data-c="${c}" title="${c}" style="background:${c}" class="${c === cur ? "on" : ""}"></button>`).join("");
+  $("#cpPal").innerHTML = sw(PALETTE);
+  const rc = recentColors();
+  $("#cpRecent").innerHTML = rc.length ? sw(rc) : `<span style="grid-column:1/-1;color:var(--faint);font-size:11px">još nema</span>`;
+  if (document.activeElement !== $("#cpHex")) $("#cpHex").value = cur;
+}
+function openCpop(key, anchor) {
+  cpKey = key; renderCpop();
+  const p = $("#cpop"), r = anchor.getBoundingClientRect();
+  p.classList.add("on");
+  p.style.left = Math.min(r.left, innerWidth - p.offsetWidth - 8) + "px";
+  p.style.top = (r.bottom + 6 + p.offsetHeight > innerHeight ? r.top - p.offsetHeight - 6 : r.bottom + 6) + "px";
+}
+function closeCpop() { $("#cpop").classList.remove("on"); cpKey = null; }
+document.addEventListener("mousedown", e => { if (!e.target.closest("#cpop") && !e.target.closest(".cpick .sw")) closeCpop(); });
+$("#cpop").addEventListener("click", e => { const b = e.target.closest("button[data-c]"); if (b && cpKey) setColor(cpKey, b.dataset.c); });
+$("#cpHex").addEventListener("input", e => { const h = normHex(e.target.value); if (h && e.target.value.replace("#", "").length === 6 && cpKey) setColor(cpKey, h, false); });
+$("#cpHex").addEventListener("change", e => { const h = normHex(e.target.value); if (h && cpKey) setColor(cpKey, h); else renderCpop(); });
+$("#cpHex").addEventListener("keydown", e => { if (e.key === "Enter") { e.target.dispatchEvent(new Event("change")); closeCpop(); } });
+$("#cpNative").onclick = () => { if (!cpKey) return; const inp = $("#s_" + cpKey); try { inp.showPicker(); } catch { inp.click(); } };
+
+/* polja pored klizača se mogu upisati (npr. 7.5 ili 60 za 60%) */
+const PCT_KEYS = new Set(["shadowOpacity", "boxOpacity", "activeBoxOpacity", "dimOpacity"]);
+function enhanceStyleInputs() {
+  $$(".cpick").forEach(c => {
+    const key = c.dataset.key, hx = c.querySelector(".hex");
+    c.querySelector(".sw").onclick = e => { cpKey === key ? closeCpop() : openCpop(key, e.currentTarget); };
+    hx.addEventListener("input", () => { const h = normHex(hx.value); if (h && hx.value.replace("#", "").length === 6) setColor(key, h, false); });
+    hx.addEventListener("change", () => { const h = normHex(hx.value); if (h) setColor(key, h); else syncCpicks(); });
+    hx.addEventListener("keydown", e => { if (e.key === "Enter") hx.blur(); if (e.key === "Escape") { syncCpicks(); hx.blur(); } });
+  });
+  $$("span.val[id^=v_]").forEach(sp => {
+    const key = sp.id.slice(2), range = $("#s_" + key);
+    if (!range || range.type !== "range") return;
+    const inp = document.createElement("input"); inp.type = "text"; inp.className = "val vin"; inp.id = sp.id; inp.spellcheck = false;
+    sp.replaceWith(inp);
+    inp.addEventListener("focus", () => { if (!S.style) return; const v = +S.style[key]; inp.value = PCT_KEYS.has(key) ? Math.round(v * 100) : v; inp.select(); });
+    const apply = () => {
+      if (!S.style) return;
+      let v = parseFloat(String(inp.value).replace(",", ".").replace(/[^\d.\-]/g, ""));
+      if (isNaN(v)) { syncStyleLabels(); return; }
+      if (PCT_KEYS.has(key)) v /= 100;
+      v = Math.max(+range.min, Math.min(+range.max, v));
+      range.value = v; range.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    inp.addEventListener("change", apply);
+    inp.addEventListener("keydown", e => {
+      if (e.key === "Enter") { apply(); inp.blur(); }
+      if (e.key === "Escape") { inp.blur(); }
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault(); const st = +range.step || 1, k = e.shiftKey ? 10 : 1;
+        let v = +S.style[key] + (e.key === "ArrowUp" ? st : -st) * k;
+        v = Math.max(+range.min, Math.min(+range.max, +v.toFixed(4)));
+        range.value = v; range.dispatchEvent(new Event("input", { bubbles: true }));
+        inp.value = PCT_KEYS.has(key) ? Math.round(v * 100) : v;
+      }
+    });
+    inp.addEventListener("blur", () => syncStyleLabels());
+  });
+}
+
+/* ---------------------------------------------------------------- moji stilovi (čuvaju se u podesavanja.json) */
+const myPresets = () => (S.settings && S.settings.custom_presets) || [];
+const allPresets = () => [...myPresets(), ...PRESETS];
+function renderMyPresets() {
+  const mine = myPresets();
+  $("#myWrap").hidden = !mine.length;
+  $("#myPresets").innerHTML = mine.map(p => `<button class="preset" data-p="${esc(p.id)}" title="${esc(p.name)}">${presetThumb({ ...p, sample: p.name })}<span class="n">${esc(p.name)}</span><span class="x" data-del="${esc(p.id)}" title="Obriši stil">×</span></button>`).join("");
+  $$("#myPresets .preset").forEach(b => b.onclick = e => {
+    if (e.target.closest("[data-del]")) { deleteMyPreset(e.target.closest("[data-del]").dataset.del); return; }
+    if (S.style) applyPreset(b.dataset.p);
+  });
+  const opt = p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`;
+  $("#nf_preset").innerHTML = (mine.length ? `<optgroup label="Moji stilovi">${mine.map(opt).join("")}</optgroup>` : "") +
+    `<optgroup label="Ugrađeni">${PRESETS.map(opt).join("")}</optgroup>`;
+  if (S.style) markPreset();
+}
+async function saveMyPresets(list, msg) {
+  try { S.settings = await api("PUT", "/settings", { custom_presets: list }); renderMyPresets(); if (msg) toast(msg); }
+  catch (e) { toast(e.message, true); }
+}
+$("#btnSavePreset").onclick = () => {
+  if (!S.style) return toast("Prvo otvori projekat.");
+  $("#presetName").value = ""; openModal("#presetModal"); setTimeout(() => $("#presetName").focus(), 50);
+};
+$("#presetName").addEventListener("keydown", e => { if (e.key === "Enter") $("#presetGo").click(); });
+$("#presetGo").onclick = () => {
+  const name = $("#presetName").value.trim(); if (!name) return $("#presetName").focus();
+  const style = { ...S.style };
+  const list = [{ id: "moj-" + Date.now().toString(36), name, style }, ...myPresets().filter(p => p.name !== name)];
+  closeModals(); saveMyPresets(list, `Stil „${name}“ je sačuvan.`);
+};
+function deleteMyPreset(id) {
+  const p = myPresets().find(x => x.id === id); if (!p) return;
+  if (!confirm(`Obrisati stil „${p.name}“?`)) return;
+  saveMyPresets(myPresets().filter(x => x.id !== id), "Stil je obrisan.");
+}
+
+/* ---------------------------------------------------------------- prevlačenje titla po videu (pozicija) */
+overlay.addEventListener("mousedown", e => {
+  const sub = e.target.closest(".sub"); if (!sub || e.button !== 0 || !S.style || !S.project) return;
+  e.preventDefault(); e.stopPropagation();
+  const V = S.project.video, r = overlay.getBoundingClientRect(), scale = r.height / V.height;
+  const x0 = e.clientX, y0 = e.clientY, px0 = S.style.posX ?? 50, py0 = S.style.posY;
+  let moved = false;
+  overlay.classList.add("dragging");
+  const mv = ev => {
+    const dx = (ev.clientX - x0) / scale / V.width * 100, dy = (ev.clientY - y0) / scale / V.height * 100;
+    if (!moved && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) < 3) return;
+    moved = true;
+    let nx = Math.max(10, Math.min(90, px0 + dx)), ny = Math.max(8, Math.min(97, py0 + dy));
+    const snap = Math.abs(nx - 50) < 1.6; if (snap) nx = 50;
+    $("#guide").classList.toggle("on", snap);
+    S.style.posX = +nx.toFixed(1); S.style.posY = +ny.toFixed(1);
+    syncStyleUI(); lastKey = ""; renderOverlay(true);
+  };
+  const up = () => {
+    removeEventListener("mousemove", mv); removeEventListener("mouseup", up);
+    overlay.classList.remove("dragging"); $("#guide").classList.remove("on");
+    if (moved) { S.noClick = performance.now(); scheduleSave(); } else video.paused ? video.play() : video.pause();
+  };
+  addEventListener("mousemove", mv); addEventListener("mouseup", up);
+});
+
+/* ---------------------------------------------------------------- izbor više titlova, spajanje / razdvajanje */
+S.sel = new Set(); let selAnchor = -1;
+function selectRow(gi, range) {
+  if (range && selAnchor >= 0) { const [a, b] = [Math.min(selAnchor, gi), Math.max(selAnchor, gi)]; for (let i = a; i <= b; i++) S.sel.add(i); }
+  else { S.sel.has(gi) ? S.sel.delete(gi) : S.sel.add(gi); selAnchor = gi; }
+  $$("#glist .grow").forEach(r => r.classList.toggle("sel", S.sel.has(+r.dataset.i)));
+  renderSelBar();
+}
+function renderSelBar() {
+  const n = S.sel.size; $("#selBar").hidden = !n;
+  if (!n) return;
+  $("#selCount").textContent = n === 1 ? "Izabran 1 titl" : `Izabrano titlova: ${n}`;
+  $("#selMerge").disabled = n < 2;
+}
+$("#selClear").onclick = () => { S.sel.clear(); selAnchor = -1; $$("#glist .grow.sel").forEach(r => r.classList.remove("sel")); renderSelBar(); };
+$("#selMerge").onclick = () => { const l = [...S.sel].sort((a, b) => a - b); if (l.length > 1) mergeRange(l[0], l[l.length - 1]); };
+$("#selDel").onclick = () => deleteGroups([...S.sel]);
+$("#selSplit").onclick = e => {
+  const r = e.currentTarget.getBoundingClientRect(), l = [...S.sel];
+  openMenu(r.left, r.bottom + 4, [
+    { label: "Po pravilima stila (maks. reči / karaktera)", run: () => splitGroups(l, "rules") },
+    { label: "Na pojedinačne reči", run: () => splitGroups(l, "words") },
+  ]);
+};
+/** Spoji sve titlove od a do b (uključivo) u jedan. */
+function mergeRange(a, b) {
+  if (b <= a) return;
+  mutate(() => { freeze(); for (let i = a + 1; i <= b; i++) S.words[S.groups[i].words[0].idx].br = false; });
+}
+/** Razdvoji titlove: "rules" = automatska pravila stila, "words" = svaka reč posebno. */
+function splitGroups(list, mode) {
+  const gs = list.map(i => S.groups[i]).filter(g => g && g.words.length > 1);
+  if (!gs.length) return toast("Titl ima samo jednu reč.");
+  mutate(() => {
+    freeze();
+    for (const g of gs) {
+      let starts;
+      if (mode === "words") starts = g.words.slice(1).map(w => w.idx);
+      else {
+        const raw = g.words.map(w => S.words[w.idx]);
+        const parts = buildGroups(raw, S.style, false);
+        starts = parts.length > 1 ? parts.slice(1).map(p => g.words[p.words[0].idx].idx)
+          : [g.words[Math.ceil(g.words.length / 2)].idx];      // već kratak: na pola
+      }
+      starts.forEach(ix => { S.words[ix].br = true; });
+    }
+  });
+}
+function deleteGroups(list) {
+  const gs = [...list].sort((a, b) => b - a).map(i => S.groups[i]).filter(Boolean);
+  if (!gs.length) return;
+  if (gs.length > 1 && !confirm(`Obrisati ${gs.length} titla?`)) return;
+  mutate(() => { freeze(); for (const g of gs) { const [a, b] = rangeOf(g); S.words.splice(a, b - a + 1); if (S.words[a]) S.words[a].br = true; } });
+}
+/** ↑: prva reč ide u titl iznad.  ↓: poslednja reč ide u titl ispod. Vremena reči ostaju ista. */
+function moveWordUp(gi) {
+  if (gi <= 0) return; const g = S.groups[gi];
+  mutate(() => { freeze(); S.words[g.words[0].idx].br = false; if (g.words[1]) S.words[g.words[1].idx].br = true; });
+}
+function moveWordDown(gi) {
+  if (gi >= S.groups.length - 1) return; const g = S.groups[gi], n = S.groups[gi + 1];
+  mutate(() => { freeze(); S.words[n.words[0].idx].br = false; if (g.words.length > 1) S.words[g.words[g.words.length - 1].idx].br = true; });
 }
 
 /* ---------------------------------------------------------------- čuvanje */
@@ -1373,7 +1666,7 @@ function newProjectDialog(file) {
 $("#nf_go").onclick = async () => {
   const file = S.file; if (!file) return;
   const lang = $("#nf_lang").value, target = $("#nf_target").value, model = $("#nf_model").value;
-  const preset = PRESETS.find(p => p.id === $("#nf_preset").value);
+  const preset = allPresets().find(p => p.id === $("#nf_preset").value);
   closeModals();
   let p;
   try { p = await api("POST", "/projects", { name: $("#nf_name").value, source_lang: lang, target_lang: target === "same" ? null : target, style: preset ? preset.style : undefined }); }
@@ -1542,7 +1835,7 @@ $$(".tab").forEach(t => t.onclick = () => { $$(".tab").forEach(x => x.classList.
     S.meta = meta; S.settings = settings;
     if (!health.ffmpeg.ok) { $("#banner").textContent = health.ffmpeg.error + " — izvoz MP4 neće raditi dok se ne instalira (vidi UPUTSTVO.md)."; $("#banner").classList.add("on"); }
   } catch (e) { toast("Server ne odgovara: " + e.message, true, 10000); return; }
-  registerFonts(); bindStyle(); applySettingsDefaults();
+  registerFonts(); bindStyle(); enhanceStyleInputs(); applySettingsDefaults();
   const langOpts = S.meta.languages.map(l => `<option value="${l.code}">${esc(l.name)}</option>`).join("");
   $("#nf_lang").innerHTML = `<option value="auto">Automatski</option>` + langOpts;
   $("#nf_target").innerHTML = `<option value="same">Isti kao govor</option>` + langOpts;
@@ -1550,7 +1843,7 @@ $$(".tab").forEach(t => t.onclick = () => { $$(".tab").forEach(x => x.classList.
   const models = { "large-v3-turbo": "large-v3-turbo (preporučeno)", "large-v3": "large-v3 (najtačniji, sporiji)", medium: "medium", small: "small (najbrži)" };
   const mopts = S.meta.models.map(m => `<option value="${m}">${models[m] || m}</option>`).join("");
   $("#nf_model").innerHTML = mopts; $("#st_model").innerHTML = mopts;
-  $("#nf_preset").innerHTML = PRESETS.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+  renderMyPresets();
   await refreshProjects();
   const m = location.hash.match(/p=([\w-]+)/);
   if (m) openProject(m[1]); else $("#drawer").classList.add("on");

@@ -51,6 +51,7 @@ DEFAULT_SETTINGS = {
     "auto_fallback": True,               # Google ne radi -> offline
     "script": "latin",                   # latin | cyrillic (za srpski)
     "quality": "standard",               # standard (veryfast) | best (slow)
+    "custom_presets": [],                # [{"id", "name", "style"}] — "Moji stilovi"
 }
 CHOICES = {
     "whisper_model": {"large-v3-turbo", "large-v3", "medium", "small"},
@@ -85,6 +86,11 @@ class SettingsStore:
                 raise ValueError(f"Nevažeća vrednost za {k}: {v}")
             if k == "auto_fallback":
                 v = bool(v)
+            if k == "custom_presets":
+                if not isinstance(v, list) or len(v) > 60:
+                    raise ValueError("Neispravna lista stilova.")
+                v = [{"id": str(x["id"])[:40], "name": str(x["name"])[:40], "style": dict(x["style"])}
+                     for x in v if isinstance(x, dict) and "id" in x and "name" in x and isinstance(x.get("style"), dict)]
             cur[k] = v
         with self._lock:
             tmp = self.path.with_suffix(".tmp")

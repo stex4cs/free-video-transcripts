@@ -55,6 +55,11 @@ Modeli se čuvaju u folderu `modeli/`.
    susedni titlovi su granica. Dupli klik otvara izmenu teksta. Zoom se menja klizačem, sa −/+,
    „Ceo“ ili ⌘ + točkić miša. **Podeli** (ili taster **S**) deli titl na glavi reprodukcije, a pored je i brzina reprodukcije.
 
+   - **Izbor više titlova**: ⌘ (Ctrl) + klik ili Shift + klik na titl, pa u traci iznad: **Spoji**,
+     **Razdvoji** (po pravilima stila ili na pojedinačne reči) ili **Obriši** (taster Delete).
+   - **↑ reč / reč ↓** (pojave se kad pređeš mišem preko titla) prebacuju prvu reč u titl iznad,
+     odnosno poslednju reč u titl ispod. Vremena reči ostaju ista.
+
 5. **Stil**: 14 preseta ili ručno podešavanje.
    - **Reels**: aktivna reč u boji, uvećana i „iskoči“
    - **Marker**: kutija u boji iza reči koja se izgovara
@@ -66,9 +71,15 @@ Modeli se čuvaju u folderu `modeli/`.
    - **Nagib**: nakrivljen titl sa kutijom iza reči
    - **Kutija**, **Dokumentarni**, **Sport**, **Moderno**
 
+   **Uređivanje stila**: svaka boja ima polje za **#HEX** (npr. `#FF0055`). Klik na kvadratić boje otvara
+   paletu, poslednje korišćene boje i sistemski birač („Više…“). Vrednosti pored klizača mogu da se upišu
+   (strelice ↑/↓ menjaju vrednost, Shift za veći korak; prozirnost se upisuje u %).
+   **Titl na videu se prevlači mišem** gore-dole i levo-desno, a na sredini se sam poravna.
+   **+ Sačuvaj moj stil** čuva trenutni izgled kao tvoj preset („Moji stilovi“), dostupan u svim projektima.
+
    Sve se može podesiti i ručno: prikaz (aktivna reč / cela linija / reč po reč), ulazak linije,
    naredne reči (prikaži / zatamni / sakrij), pop i kutija aktivne reči, sjaj, nagib, font,
-   veličina, pozicija, maks. reči i karaktera po titlu, boje, obrub, senka, pozadinska kutija,
+   veličina, pozicija (vertikalno i horizontalno), trajanje ulaza, jačina zatamnjenja, maks. reči i karaktera po titlu, boje, obrub, senka, pozadinska kutija,
    VELIKA SLOVA, bez interpunkcije i razmak slova.
 6. **Prevod**: prevod na bilo koji ponuđeni jezik, prebacivanje Original/Prevod i
    pretvaranje srpskog teksta u latinicu ili ćirilicu.

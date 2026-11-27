@@ -32,6 +32,9 @@ DEFAULT_STYLE = {
     "activeBoxColor": "#FFD60A", "activeBoxOpacity": 1.0, "activeBoxPad": 14.0,
     "glow": 0.0,                 # zamućen obrub = sjaj (% veličine fonta)
     "rotate": 0.0,               # nagib u stepenima (pozitivno = suprotno od kazaljke)
+    "posX": 50.0,                # horizontalna pozicija centra titla (% širine)
+    "entranceMs": 180,           # trajanje ulaska linije
+    "dimOpacity": 0.35,          # vidljivost zatamnjenih narednih reči
 }
 ENTRANCE_MS = 180
 SLIDE = 0.35            # klizanje: početni pomeraj = SLIDE * Fontsize (odozdo)
@@ -108,7 +111,7 @@ def build_ass(groups: list[dict], style: dict, width: int, height: int, fonts: d
         base_3a, base_4a = "00", _a(st["shadowOpacity"])
     spacing = round(float(st["spacing"]) / 100 * F, 2)
     margin = round(width * 0.05)
-    x, y = round(width / 2), round(float(st["posY"]) / 100 * height)
+    x, y = round(float(st["posX"]) / 100 * width), round(float(st["posY"]) / 100 * height)
     mode = st["mode"]
     karaoke = mode == "karaoke"
     hl = bool(st["activeBox"]) and mode != "static"
@@ -153,9 +156,10 @@ def build_ass(groups: list[dict], style: dict, width: int, height: int, fonts: d
             dur_ms = max(10, round((b - a) * 1000))
             off = (a - g["s"]) * 1000
             ent = st["entrance"] if mode != "word" else "none"
-            rem = ENTRANCE_MS - off
+            ent_ms = max(20.0, float(st["entranceMs"]))
+            rem = ent_ms - off
             animating = ent != "none" and rem > 0
-            p0 = (off / ENTRANCE_MS) if animating else 1.0
+            p0 = (off / ent_ms) if animating else 1.0
             rem_i = max(1, round(rem))
 
             # ---- tagovi cele linije
@@ -197,7 +201,7 @@ def build_ass(groups: list[dict], style: dict, width: int, height: int, fonts: d
                             # reč u kutiji (marker) bez obruba, ostale reči sa obrubom
                             tags.append("\\bord0" if active else f"\\bord{_num(outline)}")
                         if karaoke and j > k and st["upcoming"] in ("dim", "hide"):
-                            op = 0.0 if st["upcoming"] == "hide" else DIM_OPACITY
+                            op = 0.0 if st["upcoming"] == "hide" else float(st["dimOpacity"])
                             tags.append(f"\\1a&H{_a(op)}&\\3a&H{_a(op) if base_3a == '00' else 'FF'}&")
                             if base_4a is not None:
                                 tags.append(f"\\4a&H{_a(op * float(st['shadowOpacity']))}&")
