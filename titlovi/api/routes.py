@@ -6,7 +6,7 @@ from flask import Blueprint, Response, current_app, jsonify, request, send_file
 from ..core import languages as L
 from ..core.fonts import load_fonts
 from ..core.media import find_ffmpeg
-from ..core.subtitles import DEFAULT_STYLE, build_ass, build_srt
+from ..core.subtitles import DEFAULT_STYLE, build_ass, build_srt, build_txt, build_vtt
 from ..core.transcribe import MODELS
 from ..infra.auth import current_workspace
 from ..services import pipeline
@@ -154,6 +154,23 @@ def project_media(pid):
     return send_file(s.storage.local_path(pid, name), conditional=True, max_age=0)
 
 
+@api.get("/projects/<pid>/waveform")
+def project_waveform(pid):
+    from ..core.media import waveform
+
+    s = svc()
+    p = s.get(pid)
+    v = p.get("video") or {}
+    if not v.get("file"):
+        return jsonify({"rate": 50, "peaks": []})
+    cached = s.storage.read_json(pid, "waveform.json")
+    if cached and cached.get("file") == v["file"]:
+        return jsonify(cached)
+    data = {"file": v["file"], "rate": 50, "peaks": waveform(s.storage.local_path(pid, v["file"]), 50)}
+    s.storage.write_json(pid, "waveform.json", data)
+    return jsonify(data)
+
+
 @api.post("/projects/<pid>/process")
 def process(pid):
     d = body()
@@ -195,18 +212,22 @@ def render(pid):
 
 @api.post("/projects/<pid>/export/<fmt>")
 def export_text(pid, fmt):
-    if fmt not in ("srt", "ass"):
-        return err("Format mora biti srt ili ass.", 404)
+    if fmt not in ("srt", "ass", "vtt", "txt"):
+        return err("Format mora biti srt, ass, vtt ili txt.", 404)
     s = svc()
     p = s.get(pid)
     groups, style = _groups_style(body())
     if fmt == "srt":
         text = build_srt(groups)
+    elif fmt == "vtt":
+        text = build_vtt(groups)
+    elif fmt == "txt":
+        text = build_txt(groups)
     else:
         v = p["video"]
         text = build_ass(groups, style, v["width"], v["height"], load_fonts(current_app.config["TITLOVI"].fonts_dir))
     fname = export_filename(p["name"], fmt)
-    return Response(("﻿" if fmt == "srt" else "") + text, mimetype="text/plain; charset=utf-8",
+    return Response(("﻿" if fmt in ("srt", "txt") else "") + text, mimetype="text/plain; charset=utf-8",
                     headers={"Content-Disposition": f'attachment; filename="{fname}"'})
 
 

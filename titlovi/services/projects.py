@@ -97,8 +97,10 @@ class ProjectService:
             for key in ("original", "translation"):
                 tw = (data.get("tracks") or {}).get(key)
                 if isinstance(tw, dict) and isinstance(tw.get("words"), list) and p["tracks"].get(key):
-                    p["tracks"][key]["words"] = [_clean_word(w) for w in tw["words"] if _clean_word(w)]
+                    p["tracks"][key]["words"] = [cw for cw in (_clean_word(w) for w in tw["words"]) if cw]
                     p["tracks"][key]["edited"] = True
+                if isinstance(tw, dict) and "manual" in tw and p["tracks"].get(key):
+                    p["tracks"][key]["manual"] = bool(tw["manual"])
 
         return self.mutate(pid, apply)
 
@@ -146,6 +148,8 @@ def _clean_word(w) -> dict | None:
             pass
     if "p" in w:
         out["p"] = w["p"]
+    if w.get("br"):
+        out["br"] = True  # ručno: ovde počinje novi titl
     return out
 
 

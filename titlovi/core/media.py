@@ -112,6 +112,24 @@ def probe(path: Path) -> dict:
     }
 
 
+def waveform(src: Path, rate: int = 50) -> list[float]:
+    """Vršne vrednosti zvuka (0..1), `rate` vrednosti u sekundi — za crtanje na vremenskoj liniji."""
+    import numpy as np
+
+    ff = find_ffmpeg()
+    sr = 8000
+    r = subprocess.run([ff.ffmpeg, "-v", "error", "-i", str(src), "-map", "0:a:0?", "-ac", "1", "-ar", str(sr),
+                        "-f", "s16le", "-"], capture_output=True, creationflags=CREATE_NO_WINDOW)
+    data = np.frombuffer(r.stdout, dtype=np.int16)
+    if data.size == 0:
+        return []
+    step = sr // rate
+    n = data.size // step
+    peaks = np.abs(data[: n * step].astype(np.int32)).reshape(n, step).max(axis=1).astype(np.float64)
+    top = np.percentile(peaks, 99.5) or peaks.max() or 1.0
+    return [round(float(v), 3) for v in np.clip(peaks / top, 0, 1)]
+
+
 def make_proxy(src: Path, dst: Path, height: int = 720) -> None:
     """Lagana H.264 kopija samo za pregled u browseru (npr. kada je original HEVC/ProRes)."""
     ff = find_ffmpeg()

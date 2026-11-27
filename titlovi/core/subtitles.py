@@ -193,6 +193,9 @@ def build_ass(groups: list[dict], style: dict, width: int, height: int, fonts: d
                         tags.append(f"\\3a&H{hl_3a if active else 'FF'}&")
                     else:
                         tags.append(f"\\1c{act_c if active else text_c}")
+                        if hl and not box and outline > 0:
+                            # reč u kutiji (marker) bez obruba, ostale reči sa obrubom
+                            tags.append("\\bord0" if active else f"\\bord{_num(outline)}")
                         if karaoke and j > k and st["upcoming"] in ("dim", "hide"):
                             op = 0.0 if st["upcoming"] == "hide" else DIM_OPACITY
                             tags.append(f"\\1a&H{_a(op)}&\\3a&H{_a(op) if base_3a == '00' else 'FF'}&")
@@ -212,6 +215,31 @@ def build_ass(groups: list[dict], style: dict, width: int, height: int, fonts: d
                 ev.append(f"Dialogue: 0,{ass_time(a)},{ass_time(b)},Marker,,0,0,0,,{{{''.join(line)}}}{runs(True)}")
             ev.append(f"Dialogue: 1,{ass_time(a)},{ass_time(b)},Default,,0,0,0,,{{{text_line}}}{runs(False)}")
     return "\n".join(head + ev) + "\n"
+
+
+def build_vtt(groups: list[dict]) -> str:
+    out = ["WEBVTT", ""]
+    for g in groups:
+        text = " ".join(str(w["w"]) for w in g.get("words", []) if str(w.get("w", "")).strip())
+        if text:
+            out.append(f"{srt_time(g['s']).replace(',', '.')} --> {srt_time(g['e']).replace(',', '.')}\n{text}\n")
+    return "\n".join(out)
+
+
+def build_txt(groups: list[dict]) -> str:
+    """Čist transkript: titlovi spojeni u pasuse, novi red posle kraja rečenice."""
+    out, line = [], []
+    for g in groups:
+        text = " ".join(str(w["w"]) for w in g.get("words", []) if str(w.get("w", "")).strip())
+        if not text:
+            continue
+        line.append(text)
+        if text.rstrip().endswith((".", "!", "?", "…")):
+            out.append(" ".join(line))
+            line = []
+    if line:
+        out.append(" ".join(line))
+    return "\n".join(out) + "\n"
 
 
 def build_srt(groups: list[dict]) -> str:

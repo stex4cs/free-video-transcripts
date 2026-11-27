@@ -31,13 +31,30 @@ Modeli se čuvaju u folderu `modeli/`.
 
 ## 2. Rad u programu
 
-1. **Novi video**: prevuci MP4/MOV na levi panel (radi i vertikalni 9:16).
+1. **Novi video**: prevuci MP4/MOV bilo gde u prozor ili klikni **Projekti → Novi video** (radi i vertikalni 9:16).
 2. Izaberi **jezik govora** (Automatski ili ručno) i **jezik titlova**. Ako izabereš drugi
    jezik, titlovi se automatski prevode.
 3. Sačekaj prepoznavanje. Napredak se vidi preko videa.
-4. **Tekst**: titlovi su prikazani uživo preko videa. Klik na titl skače na to mesto u videu
-   i otvara izmenu. Enter čuva izmenu, Esc je poništava. Talasasto podvučene su reči koje je AI
-   prepoznao nesigurno. Gore su *Pronađi / Zameni sve*.
+4. **Titlovi (levi panel)**: radi kao na veed.io.
+   - Klik na titl skače na to mesto u videu i otvara izmenu teksta. Reč koja se trenutno izgovara je narandžasta.
+   - **Enter** deli titl na mestu kursora, a **Backspace** na početku titla ga spaja sa prethodnim.
+     Esc poništava izmenu. Ako izbrišeš sav tekst, titl nestaje.
+   - Iznad teksta je vreme početka i kraja, koje možeš direktno da prepraviš (npr. `00:03.40`).
+   - **⋮** (ili desni klik) otvara meni: pusti titl, podeli na pola ili na glavi reprodukcije,
+     spoji sa prethodnim ili sledećim, dodaj titl posle, obriši.
+   - **+ Titl** dodaje novi titl na mestu glave reprodukcije, ako tu ima praznog mesta.
+   - **Alati**: ukloni poštapalice (uh, um, hm…), pomeri sve titlove za X ms (kad kasne ili žure),
+     latinica ⇄ ćirilica, kopiraj ceo tekst, vrati automatsku podelu.
+   - Čim ručno podeliš ili pomeriš titl, podela postaje **ručna**: „Maks. reči/karaktera“ u Stilu više
+     ništa ne menja, dok ne klikneš „Vrati automatsku podelu“ (vremena i tekst ostaju).
+   - **⌘Z / Ctrl+Z** poništava, a **⇧⌘Z / Ctrl+Y** vraća poništeno (dugmad su i u zaglavlju).
+   - Talasasto podvučene reči su one koje je AI prepoznao nesigurno.
+
+   **Vremenska linija (dole)**: lenjir, titlovi i talasni oblik zvuka. Klik ili prevlačenje po praznom
+   delu pomera glavu reprodukcije. **Prevuci titl** da ga pomeriš, a **ivice titla** da ga skratiš ili produžiš;
+   susedni titlovi su granica. Dupli klik otvara izmenu teksta. Zoom se menja klizačem, sa −/+,
+   „Ceo“ ili ⌘ + točkić miša. **Podeli** (ili taster **S**) deli titl na glavi reprodukcije, a pored je i brzina reprodukcije.
+
 5. **Stil**: 14 preseta ili ručno podešavanje.
    - **Reels**: aktivna reč u boji, uvećana i „iskoči“
    - **Marker**: kutija u boji iza reči koja se izgovara
@@ -55,10 +72,12 @@ Modeli se čuvaju u folderu `modeli/`.
    VELIKA SLOVA, bez interpunkcije i razmak slova.
 6. **Prevod**: prevod na bilo koji ponuđeni jezik, prebacivanje Original/Prevod i
    pretvaranje srpskog teksta u latinicu ili ćirilicu.
-7. **Izvezi** (gore desno): MP4 sa „zapečenim“ titlovima, SRT ili ASS.
+7. **Izvezi** (gore desno): MP4 sa „zapečenim“ titlovima, SRT, ASS, VTT ili transkript (TXT).
    MP4 se čuva i u `projekti/<projekat>/izvoz/`.
 
-Prečice: **Space** pusti/pauziraj, **← →** prethodni/sledeći titl.
+Prečice: **Space** pusti/pauziraj, **← →** prethodni/sledeći titl, **S** podeli titl, **⌘Z / ⇧⌘Z** poništi/ponovi.
+
+Projekti i novi video su u dugmetu **Projekti** gore levo (fioka se sama otvori kad nijedan projekat nije učitan).
 
 Sve izmene se čuvaju same. Projekti su u folderu `projekti/` i možeš im se vratiti kasnije.
 

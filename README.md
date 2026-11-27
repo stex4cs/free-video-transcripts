@@ -14,11 +14,14 @@ Runs on your machine with Whisper + FFmpeg. UI is in Serbian (Latin script).*
   `large-v3-turbo`, lokalno. Koristi NVIDIA GPU (CUDA), Apple GPU (Metal) ili procesor.
 - **Prevod titlova, besplatno**: Google (online, bez ključa) ili potpuno offline
   [NLLB-200](https://huggingface.co/facebook/nllb-200-distilled-600M). Ako Google ne radi, program sam pređe na offline.
-- **Editor u browseru**: titlovi se vide uživo preko videa. Klik na titl skače na to mesto, a tekst se ispravlja direktno.
-  Ima i Pronađi/Zameni i pretvaranje srpske latinice u ćirilicu i obrnuto.
+- **Editor kao u pravom alatu za montažu**: lista titlova levo (klik = skok na to mesto, tekst se ispravlja direktno,
+  aktivna reč se boji), **Enter deli titl**, **Backspace spaja**, ⋮ meni (podeli, spoji, dodaj, obriši), vreme svakog
+  titla se upisuje ručno. Na **vremenskoj liniji sa talasnim oblikom zvuka** titlovi se pomeraju i skraćuju prevlačenjem.
+  Ima i undo/redo (⌘Z), podelu na glavi reprodukcije (S), uklanjanje poštapalica, pomeranje svih titlova (sinhronizacija),
+  brzinu reprodukcije, Pronađi/Zameni i latinicu ⇄ ćirilicu.
 - **14 stilova titlova** (pogledaj ispod) i potpuna kontrola: font, veličina, pozicija, boje, obrub,
   senka, kutija, sjaj, nagib, animacije.
-- **Izvoz**: MP4 sa „zapečenim“ titlovima (FFmpeg + libass), SRT i ASS.
+- **Izvoz**: MP4 sa „zapečenim“ titlovima (FFmpeg + libass), SRT, ASS, VTT i čist transkript (TXT).
 - **Vertikalni 9:16 (reels)** i horizontalni video, uz ispravnu rotaciju snimaka sa telefona.
 - Pregled u browseru je kalibrisan prema libass-u, pa izgleda kao gotov MP4 (`tools/test_preview.py`).
 

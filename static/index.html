@@ -55,7 +55,7 @@ header { display: flex; align-items: center; gap: 12px; padding: 0 12px 0 16px; 
 .exports-list a:hover { background: var(--panel-3); } .exports-list small { color: var(--faint); }
 
 /* ---------- layout ---------- */
-main { display: grid; grid-template-columns: 264px 1fr 380px; min-height: 0; }
+main { display: grid; grid-template-columns: 390px 1fr 340px; min-height: 0; position: relative; }
 aside, section.right { background: var(--panel); min-height: 0; display: flex; flex-direction: column; }
 aside { border-right: 1px solid var(--line); }
 section.right { border-left: 1px solid var(--line); }
@@ -100,10 +100,21 @@ section.right { border-left: 1px solid var(--line); }
 .tbar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
 .tc { font: 12px var(--mono); color: var(--muted); min-width: 150px; }
 .tc b { color: var(--text); font-weight: 500; }
-.timeline { position: relative; height: 34px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; overflow: hidden; }
-.timeline .blk { position: absolute; top: 6px; bottom: 6px; background: #2f3a52; border: 1px solid #3c4a68; border-radius: 3px; }
-.timeline .blk.on { background: var(--accent); border-color: var(--accent); }
-.timeline .ph { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; margin-left: -1px; pointer-events: none; }
+.tl { position: relative; height: 132px; overflow-x: auto; overflow-y: hidden; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r); cursor: text; }
+.tl canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
+.tl-inner { position: relative; height: 100%; }
+.tl-subs { position: absolute; left: 0; top: 24px; height: 46px; width: 100%; }
+.tl .blk { position: absolute; top: 0; height: 100%; background: #313c58; border: 1px solid #44537a; border-radius: 5px; overflow: hidden; color: #d6defa; font-size: 11px; line-height: 15px; padding: 4px 9px; white-space: nowrap; text-overflow: ellipsis; cursor: grab; user-select: none; }
+.tl .blk:hover { border-color: #6d82b5; }
+.tl .blk.on { background: var(--accent); border-color: #9dbcff; color: #fff; }
+.tl .blk .h { position: absolute; top: 0; bottom: 0; width: 7px; cursor: ew-resize; }
+.tl .blk .h.l { left: 0; } .tl .blk .h.r { right: 0; }
+.tl .blk:hover .h { background: rgba(255,255,255,.22); }
+.tl .ph { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; margin-left: -1px; pointer-events: none; z-index: 3; }
+.tl .ph::before { content: ""; position: absolute; top: 0; left: -5px; border: 6px solid transparent; border-top-color: #fff; }
+.sel-sm { height: 26px; width: auto; padding: 0 6px; font-size: 12px; }
+.zoom { display: flex; align-items: center; gap: 4px; }
+.zoom input { width: 110px; }
 .kbd { font: 11px var(--mono); color: var(--faint); border: 1px solid var(--line-2); border-radius: 4px; padding: 0 4px; }
 
 /* ---------- right / tabs ---------- */
@@ -113,18 +124,42 @@ section.right { border-left: 1px solid var(--line); }
 .tabpane { display: none; overflow: auto; flex: 1; min-height: 0; } .tabpane.on { display: block; }
 .toolbar { display: flex; gap: 6px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); z-index: 2; }
 .toolbar input { flex: 1; }
-.glist { padding: 6px 0 40px; }
-.grow { display: grid; grid-template-columns: 62px 1fr; gap: 8px; padding: 7px 12px; border-left: 2px solid transparent; cursor: pointer; }
+.glist { padding: 2px 0 60px; overflow: auto; flex: 1; min-height: 0; }
+.grow { position: relative; display: grid; grid-template-columns: 1fr 28px; gap: 3px 6px; padding: 9px 8px 10px 14px; border-left: 3px solid transparent; border-bottom: 1px solid #212125; cursor: pointer; }
 .grow:hover { background: var(--panel-2); }
-.grow.on { background: var(--accent-t); border-left-color: var(--accent); }
-.grow .t { font: 11px var(--mono); color: var(--faint); padding-top: 3px; }
-.grow .e { outline: none; border-radius: 4px; padding: 2px 4px; margin: -2px -4px; min-height: 20px; white-space: pre-wrap; word-break: break-word; }
+.grow.on { background: #1c2232; border-left-color: var(--accent); }
+.grow .meta { display: flex; align-items: center; gap: 2px; font: 11px var(--mono); color: var(--faint); }
+.grow .tin { width: 64px; height: 20px; padding: 0 4px; background: transparent; border: 1px solid transparent; border-radius: 4px; font: 11px var(--mono); color: var(--faint); }
+.grow .tin:hover { border-color: var(--line-2); }
+.grow .tin:focus { background: var(--panel-3); color: var(--text); border-color: var(--accent); outline: none; }
+.grow .dur { margin-left: 6px; }
+.grow .e { grid-column: 1; font-size: 14.5px; line-height: 1.5; outline: none; border-radius: 4px; padding: 2px 5px; margin: 0 -5px; min-height: 24px; white-space: pre-wrap; word-break: break-word; }
 .grow .e:focus { background: var(--panel-3); box-shadow: 0 0 0 1px var(--accent); cursor: text; }
+.grow .e .w.cur { color: #ff9a4d; }
 .grow .e .lo { text-decoration: underline wavy rgba(230,162,60,.7); text-underline-offset: 3px; }
-
+.grow .more { grid-column: 2; grid-row: 1 / span 2; align-self: center; width: 28px; height: 28px; border: 0; background: none; color: var(--muted); border-radius: 6px; opacity: 0; font-size: 16px; line-height: 1; }
+.grow:hover .more, .grow.on .more { opacity: 1; }
+.grow .more:hover { background: var(--panel-3); color: var(--text); }
+.subs-head { display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px 14px; border-bottom: 1px solid var(--line); }
+.subs-head h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.subs-head .lang { font-size: 11px; color: var(--muted); border: 1px solid var(--line-2); border-radius: 4px; padding: 1px 6px; }
+.manual { display: flex; align-items: center; gap: 8px; padding: 7px 14px; font-size: 12px; color: var(--muted); background: var(--panel-2); border-bottom: 1px solid var(--line); }
+.manual[hidden] { display: none; }
+.manual button { margin-left: auto; }
+.hint { padding: 7px 14px; font-size: 11px; color: var(--faint); border-top: 1px solid var(--line); }
+.drawer { position: absolute; left: 0; top: 0; bottom: 0; width: 390px; background: var(--panel); border-right: 1px solid var(--line); z-index: 20; display: none; flex-direction: column; box-shadow: 12px 0 30px rgba(0,0,0,.35); }
+.drawer.on { display: flex; }
+.ctx { position: fixed; z-index: 70; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 8px; padding: 5px; min-width: 230px; box-shadow: 0 12px 28px rgba(0,0,0,.45); display: none; }
+.ctx.on { display: block; }
+.ctx button { display: flex; width: 100%; align-items: center; gap: 10px; padding: 7px 10px; border: 0; background: none; border-radius: 6px; text-align: left; font-size: 12.5px; }
+.ctx button:hover:not(:disabled) { background: var(--panel-3); }
+.ctx button:disabled { opacity: .4; cursor: default; }
+.ctx button.danger { color: var(--danger); }
+.ctx .kb { margin-left: auto; color: var(--faint); font: 11px var(--mono); }
+.ctx hr { border: 0; border-top: 1px solid var(--line); margin: 5px 0; }
 .sec { padding: 14px 14px 6px; border-bottom: 1px solid var(--line); }
 .sec h4 { margin: 0 0 10px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
-.field { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
+.field { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; margin-bottom: 10px; }
 .field > label { color: var(--muted); font-size: 12px; }
 .field .ctl { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .field .val { font: 11px var(--mono); color: var(--muted); min-width: 40px; text-align: right; }
@@ -135,7 +170,7 @@ input[type=range] { flex: 1; accent-color: var(--accent); min-width: 0; }
 input[type=color] { width: 30px; height: 26px; border: 1px solid var(--line-2); border-radius: 4px; background: none; padding: 1px; cursor: pointer; }
 input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
 .seg { display: flex; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: var(--r); padding: 2px; width: 100%; }
-.seg button { flex: 1; border: 0; background: none; border-radius: 4px; padding: 5px 6px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.seg button { flex: 1 1 auto; border: 0; background: none; border-radius: 4px; padding: 5px 4px; color: var(--muted); font-size: 11.5px; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .seg button.on { background: var(--panel-3); color: var(--text); box-shadow: 0 0 0 1px var(--line-2); }
 .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .preset { border: 1px solid var(--line-2); background: #0e0e10; border-radius: var(--r); height: 62px; padding-bottom: 10px; display: grid; place-items: center; position: relative; overflow: hidden; padding: 0 6px; }
@@ -173,7 +208,10 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
   <header>
     <div class="brand"><i></i>Titlovi Studio</div>
     <div class="sep"></div>
+    <button class="btn ghost sm" id="btnProjects" title="Projekti i novi video"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Projekti</button>
     <input id="projName" type="text" placeholder="Bez projekta" disabled spellcheck="false">
+    <button class="btn ghost sm" id="btnUndo" title="Poništi (⌘Z)" disabled><svg class="icon" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button class="btn ghost sm" id="btnRedo" title="Ponovi (⇧⌘Z)" disabled><svg class="icon" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
     <span class="saved" id="saved"></span>
     <div class="spacer"></div>
     <button class="btn ghost" id="btnSettings" title="Podešavanja">
@@ -191,13 +229,32 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
         <hr>
         <div class="item" data-exp="srt"><svg class="icon" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17h5"/></svg><div><b>SRT titlovi</b><span>Za YouTube, Premiere, Resolve</span></div></div>
         <div class="item" data-exp="ass"><svg class="icon" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17h5"/></svg><div><b>ASS titlovi</b><span>Sa stilom i animacijom (VLC, mpv)</span></div></div>
+        <div class="item" data-exp="vtt"><svg class="icon" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 14h8M8 17h5"/></svg><div><b>VTT titlovi</b><span>Za web (HTML5 video, Vimeo)</span></div></div>
+        <div class="item" data-exp="txt"><svg class="icon" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 16h8M8 19h5"/></svg><div><b>Transkript (TXT)</b><span>Ceo tekst, bez vremena</span></div></div>
         <div class="exports-list" id="exportsList"></div>
       </div>
     </div>
   </header>
 
   <main>
-    <aside>
+    <aside class="subs-panel">
+      <div class="subs-head">
+        <h3>Titlovi</h3><span class="lang" id="trackLang" hidden></span>
+        <div class="spacer"></div>
+        <button class="btn sm" id="btnAddSub" title="Dodaj titl na mestu glave reprodukcije">+ Titl</button>
+        <button class="btn sm" id="btnTools">Alati ▾</button>
+      </div>
+      <div class="toolbar" style="position:static">
+        <input type="search" id="find" placeholder="Pronađi…">
+        <input type="text" id="replace" placeholder="Zameni sa…">
+        <button class="btn sm" id="btnReplace">Zameni sve</button>
+      </div>
+      <div class="manual" id="manualChip" hidden>Titlovi su ručno podeljeni.<button class="btn sm" id="btnAuto">Vrati automatsku podelu</button></div>
+      <div class="glist" id="glist"><div class="empty">Titlovi će se pojaviti ovde posle prepoznavanja govora.</div></div>
+      <div class="hint">Enter deli titl na mestu kursora · Backspace na početku spaja sa prethodnim · ⋮ za još opcija</div>
+    </aside>
+
+    <div class="drawer" id="drawer">
       <div class="drop" id="drop">
         <svg class="icon" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M12 16V4M7 9l5-5 5 5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
         <strong>Novi video</strong>
@@ -206,7 +263,7 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
       </div>
       <div class="pane-title">Projekti <span id="pcount"></span></div>
       <div class="plist" id="plist"></div>
-    </aside>
+    </div>
 
     <div class="center">
       <div class="stage" id="stage">
@@ -226,31 +283,23 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
         <div class="tbar">
           <button class="btn sm" id="btnPlay" disabled title="Pusti / pauziraj (Space)"><svg class="icon" viewBox="0 0 24 24" id="playIco"><path d="M7 4l13 8-13 8z"/></svg></button>
           <span class="tc" id="tc"><b>00:00.0</b> / 00:00.0</span>
+          <select class="sel-sm" id="speed" title="Brzina reprodukcije"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
           <div class="spacer"></div>
-          <span class="kbd">Space</span><span style="color:var(--faint);font-size:11px">pusti</span>
-          <span class="kbd">← →</span><span style="color:var(--faint);font-size:11px">titl nazad / napred</span>
+          <button class="btn sm" id="btnSplit" title="Podeli titl na glavi reprodukcije (S)"><svg class="icon" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Podeli</button>
+          <button class="btn sm" id="btnAddSub2" title="Dodaj titl na glavi reprodukcije">+ Titl</button>
+          <div class="zoom"><button class="btn ghost sm" id="zoomOut" title="Umanji">−</button><input type="range" id="zoomRange" min="0" max="100" step="1" value="0"><button class="btn ghost sm" id="zoomIn" title="Uvećaj">+</button><button class="btn ghost sm" id="zoomFit">Ceo</button></div>
         </div>
-        <div class="timeline" id="timeline"><div class="ph" id="ph"></div></div>
+        <div class="tl" id="tl"><canvas id="tlCanvas"></canvas><div class="tl-inner" id="tlInner"><div class="tl-subs" id="tlSubs"></div><div class="ph" id="ph"></div></div></div>
       </div>
     </div>
 
     <section class="right">
       <div class="tabs">
-        <button class="tab on" data-tab="text">Tekst</button>
-        <button class="tab" data-tab="style">Stil</button>
+        <button class="tab on" data-tab="style">Stil</button>
         <button class="tab" data-tab="trans">Prevod</button>
       </div>
 
-      <div class="tabpane on" id="tab-text">
-        <div class="toolbar">
-          <input type="search" id="find" placeholder="Pronađi…">
-          <input type="text" id="replace" placeholder="Zameni sa…">
-          <button class="btn sm" id="btnReplace">Zameni sve</button>
-        </div>
-        <div class="glist" id="glist"><div class="empty">Titlovi će se pojaviti ovde posle prepoznavanja govora.</div></div>
-      </div>
-
-      <div class="tabpane" id="tab-style">
+      <div class="tabpane on" id="tab-style">
         <div class="sec"><h4>Preseti</h4><div class="presets" id="presets"></div></div>
         <div class="sec">
           <h4>Prikaz</h4>
@@ -265,7 +314,7 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
         </div>
         <div class="sec">
           <h4>Animacija i efekti</h4>
-          <div class="field"><label>Ulazak linije</label><div class="seg" data-key="entrance"><button data-val="none">Bez</button><button data-val="fade">Pojavljivanje</button><button data-val="slide">Klizanje</button><button data-val="pop">Pop</button></div></div>
+          <div class="field"><label>Ulazak linije</label><div class="seg" data-key="entrance"><button data-val="none">Bez</button><button data-val="fade" title="Pojavljivanje">Pojava</button><button data-val="slide">Klizanje</button><button data-val="pop">Pop</button></div></div>
           <div class="field" id="f_upcoming"><label>Naredne reči</label><div class="seg" data-key="upcoming"><button data-val="show">Prikaži</button><button data-val="dim">Zatamni</button><button data-val="hide">Sakrij</button></div></div>
           <div class="field" id="f_activeFx"><label>Aktivna reč</label><div class="ctl checks"><label><input type="checkbox" id="s_activePop">Pop animacija</label><label><input type="checkbox" id="s_activeBox">Kutija iza reči</label></div></div>
           <div class="field" id="f_activeBox"><label>Kutija reči</label><div class="ctl"><input type="color" id="s_activeBoxColor"><input type="range" id="s_activeBoxOpacity" min="0.1" max="1" step="0.05" title="Prozirnost"><input type="range" id="s_activeBoxPad" min="0" max="40" step="1" title="Razmak"><span class="val" id="v_activeBoxPad"></span></div></div>
@@ -348,6 +397,19 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="ctx" id="ctx"></div>
+
+<!-- pomeranje svih titlova -->
+<div class="modal-bg" id="shiftModal">
+  <div class="modal">
+    <header><h3>Pomeri sve titlove</h3></header>
+    <div class="body">
+      <p style="margin:0 0 12px;color:var(--muted);font-size:12px">Ako titlovi kasne ili žure u odnosu na govor. Pozitivno = kasnije, negativno = ranije.</p>
+      <div class="field"><label>Pomeraj (ms)</label><input type="number" id="shiftMs" value="-200" step="50" style="width:120px"></div>
+    </div>
+    <div class="foot"><button class="btn" data-close>Odustani</button><button class="btn primary" id="shiftGo">Pomeri</button></div>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -472,25 +534,31 @@ function displayWord(w, st) {
   if (st.uppercase) t = t.toLocaleUpperCase("sr");
   return t.trim();
 }
-function buildGroups(words, st) {
+function buildGroups(words, st, manual = S.manual) {
   const groups = [];
-  let cur = null, curLen = 0;
+  let cur = null, curLen = 0, pendingBr = false;
   const maxW = Math.max(1, st.maxWords | 0), maxC = Math.max(1, st.maxChars | 0);
   words.forEach((w, idx) => {
     const d = displayWord(w.w, st);
-    if (!d) return;
+    if (!d) { if (w.br) pendingBr = true; return; }
     const item = { w: d, s: w.s, e: w.e, idx, raw: w.w };
     if (cur) {
       const prev = cur.words[cur.words.length - 1];
       const gap = w.s - prev.e;
-      const brk = cur.words.length >= maxW || curLen + 1 + d.length > maxC || gap > 0.7 ||
+      const brk = manual ? (!!w.br || pendingBr) :
+        cur.words.length >= maxW || curLen + 1 + d.length > maxC || gap > 0.7 ||
         END_RE.test(prev.raw) || (COMMA_RE.test(prev.raw) && cur.words.length >= 2);
       if (brk) { groups.push(cur); cur = null; }
     }
+    pendingBr = false;
     if (!cur) { cur = { words: [], s: w.s, e: w.e }; curLen = -1; }
     cur.words.push(item); curLen += 1 + d.length; cur.e = w.e;
   });
   if (cur) groups.push(cur);
+  if (manual) {  // ručna podela: vreme je tačno ono koje je korisnik postavio
+    groups.forEach((g, i) => { const n = groups[i + 1]; g.s = +g.s.toFixed(3); g.e = +(n ? Math.min(g.e, n.s) : g.e).toFixed(3); });
+    return groups;
+  }
   // produženje kraja: bez treptanja između bliskih titlova, kratko zadržavanje posle poslednjeg
   for (let i = 0; i < groups.length; i++) {
     const g = groups[i], n = groups[i + 1];
@@ -616,6 +684,7 @@ function renderOverlay(force) {
       const up = st.mode === "karaoke" && i > fs.k ? st.upcoming : "show";
       const op = up === "dim" ? FX.DIM : 1;
       const sp = add(w.w, active ? st.activeColor : st.color, st.outlineColor, op, up === "hide");
+      if (active && fs.hl) sp.style.webkitTextStroke = "0";   // reč u kutiji bez obruba (\bord0)
       if (active) { sp.style.fontSize = (fs.activeScale * 100) + "%"; sp.dataset.active = "1"; }
     });
     const mk = document.createElement("span"); mk.className = "mk";
@@ -628,9 +697,9 @@ function renderOverlay(force) {
   sub.append(boxes);
   if (glow) sub.append(makeTxt("stroke").txt);
   sub.append(front.txt);
-  if (!st.box && st.shadow > 0) {
+  if (!st.box && st.shadow > 0) {   // senka samo teksta (kutija iza reči je poseban libass sloj bez senke)
     const d = px(st.shadow / 100 * F);
-    sub.style.filter = `drop-shadow(${d}px ${d}px 0 ${rgba(st.shadowColor, st.shadowOpacity)})`;
+    front.txt.style.filter = `drop-shadow(${d}px ${d}px 0 ${rgba(st.shadowColor, st.shadowOpacity)})`;
   }
   overlay.appendChild(sub);
   // baseline poslednjeg reda = \pos y − descent·Fontsize·skala (izmereno u libass-u)
@@ -670,28 +739,34 @@ function renderOverlay(force) {
 function boxDiv(l, t, w, h, bg) { const d = document.createElement("div"); Object.assign(d.style, { left: l + "px", top: t + "px", width: w + "px", height: h + "px", background: bg }); return d; }
 function rgba(hex, a) { const h = hex.replace("#", ""); const n = parseInt(h.length === 3 ? h.replace(/./g, "$&$&") : h, 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; }
 
+const duration = () => (S.project && S.project.video && S.project.video.duration) || video.duration || 0;
+let tlDrag = false;
 function tick() {
   renderOverlay(false);
-  const d = video.duration || (S.project && S.project.video && S.project.video.duration) || 0;
+  const d = duration();
   $("#tc").innerHTML = `<b>${fmt(video.currentTime)}</b> / ${fmt(d)}`;
-  $("#ph").style.left = (d ? video.currentTime / d * 100 : 0) + "%";
+  const x = video.currentTime * S.pps, tl = $("#tl");
+  $("#ph").style.left = x + "px";
+  if (!video.paused && !tlDrag && (x < tl.scrollLeft || x > tl.scrollLeft + tl.clientWidth - 40)) tl.scrollLeft = Math.max(0, x - tl.clientWidth * 0.15);
+  markActiveWord();
 }
 (function loop() { if (!video.paused) tick(); requestAnimationFrame(loop); })();
 ["seeked", "timeupdate", "loadedmetadata", "pause"].forEach(ev => video.addEventListener(ev, tick));
 video.addEventListener("play", () => $("#playIco").innerHTML = '<path d="M7 4h4v16H7zM14 4h4v16h-4z"/>');
 video.addEventListener("pause", () => $("#playIco").innerHTML = '<path d="M7 4l13 8-13 8z"/>');
-video.addEventListener("loadedmetadata", layoutVideo);
+video.addEventListener("loadedmetadata", () => { layoutVideo(); if (S.fit) fitZoom(); video.playbackRate = +$("#speed").value; });
 $("#btnPlay").onclick = () => video.paused ? video.play() : video.pause();
 video.addEventListener("click", () => video.paused ? video.play() : video.pause());
-$("#timeline").addEventListener("mousedown", e => {
-  const tl = $("#timeline");
-  const seek = ev => { const r = tl.getBoundingClientRect(); video.currentTime = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) * (video.duration || 0); };
-  seek(e);
-  const mv = ev => seek(ev), up = () => { removeEventListener("mousemove", mv); removeEventListener("mouseup", up); };
-  addEventListener("mousemove", mv); addEventListener("mouseup", up);
-});
+$("#speed").onchange = () => { video.playbackRate = +$("#speed").value; };
+$("#btnProjects").onclick = () => $("#drawer").classList.toggle("on");
+
 document.addEventListener("keydown", e => {
-  if (e.target.closest("input, textarea, select, [contenteditable=true]")) return;
+  const typing = e.target.closest("input, textarea, select, [contenteditable=true]");
+  const mod = e.metaKey || e.ctrlKey;
+  if (mod && !typing && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (mod && !typing && e.key.toLowerCase() === "y") { e.preventDefault(); redo(); return; }
+  if (e.key === "Escape") { closeMenu(); }
+  if (typing || mod) return;
   if (!S.project || !S.project.video) return;
   if (e.code === "Space") { e.preventDefault(); video.paused ? video.play() : video.pause(); }
   if (e.code === "ArrowRight" || e.code === "ArrowLeft") {
@@ -700,9 +775,207 @@ document.addEventListener("keydown", e => {
     let i = e.code === "ArrowRight" ? G.findIndex(g => g.s > t + 0.01) : (() => { let j = -1; G.forEach((g, n) => { if (g.s < t - 0.3) j = n; }); return j; })();
     if (i >= 0) video.currentTime = G[i].s + 0.001;
   }
+  if (e.key === "s" || e.key === "S") { e.preventDefault(); splitAtPlayhead(); }
 });
 
-/* ---------------------------------------------------------------- lista titlova (tab Tekst) */
+/* ---------------------------------------------------------------- istorija (undo / redo) */
+const H = { undo: [], redo: [] };
+const snapshot = () => JSON.stringify({ w: S.words, m: !!S.manual });
+function updUndo() { $("#btnUndo").disabled = !H.undo.length; $("#btnRedo").disabled = !H.redo.length; }
+function resetHistory() { H.undo = []; H.redo = []; updUndo(); }
+function commitEdit() { S.dirtyWords = true; commitWords(); rebuild(); scheduleSave(); }
+/** Svaka izmena teksta/vremena ide kroz mutate: snimak za undo -> izmena -> čuvanje. fn vraća false = ništa. */
+function mutate(fn) {
+  if (!S.project) return false;
+  const before = snapshot();
+  if (fn() === false) return false;
+  H.undo.push(before); if (H.undo.length > 200) H.undo.shift(); H.redo = []; updUndo();
+  commitEdit(); return true;
+}
+function restore(sn) { const o = JSON.parse(sn); S.words = o.w; S.manual = o.m; commitEdit(); }
+function undo() { if (!H.undo.length) return; H.redo.push(snapshot()); restore(H.undo.pop()); updUndo(); }
+function redo() { if (!H.redo.length) return; H.undo.push(snapshot()); restore(H.redo.pop()); updUndo(); }
+$("#btnUndo").onclick = undo; $("#btnRedo").onclick = redo;
+function commitWords() { const tr = S.project && S.project.tracks[S.project.active_track]; if (tr) { tr.words = S.words; tr.manual = !!S.manual; } }
+
+/* ---------------------------------------------------------------- operacije nad titlovima
+   Ručna podela: reč sa br=true počinje novi titl. Prva ručna izmena "zamrzne" trenutnu
+   automatsku podelu (freeze), pa se dalje ništa ne pomera samo od sebe. */
+function freeze() {
+  if (S.manual) return;
+  S.words.forEach(w => { delete w.br; });
+  S.groups.forEach(g => {
+    const f = S.words[g.words[0].idx], l = S.words[g.words[g.words.length - 1].idx];
+    f.br = true; l.e = +Math.max(l.e, g.e).toFixed(3);
+  });
+  S.manual = true;
+}
+const rangeOf = g => [g.words[0].idx, g.words[g.words.length - 1].idx];
+const rowText = gi => S.groups[gi].words.map(w => S.words[w.idx].w).join(" ");
+function spread(toks, s, e, seg) {
+  const wt = toks.map(t => t.length + 1), tot = wt.reduce((a, b) => a + b, 0) || 1;
+  let t = s;
+  return toks.map((tk, i) => { const d = (e - s) * wt[i] / tot; const o = { w: tk, s: +t.toFixed(3), e: +(t + d).toFixed(3), seg, p: 1 }; t += d; return o; });
+}
+/** Zameni reči jednog titla: isti broj reči -> zadrži vremena; inače raspodela po dužini reči. */
+function replaceWords(g, text) {
+  const [first, last] = rangeOf(g), old = S.words.slice(first, last + 1);
+  const toks = text ? text.split(" ").filter(Boolean) : [];
+  const neu = toks.length === old.length ? old.map((w, i) => ({ ...w, w: toks[i], p: 1 }))
+    : spread(toks, old[0].s, old[old.length - 1].e, old[0].seg);
+  if (neu.length && old[0].br) neu[0].br = true;
+  S.words.splice(first, last - first + 1, ...neu);
+  if (!neu.length && S.manual && S.words[first]) S.words[first].br = true;
+  return neu.length;
+}
+function retime(a, b, os, oe, ns, ne, orig) {
+  const k = (ne - ns) / Math.max(0.001, oe - os);
+  for (let i = a; i <= b; i++) {
+    const w = S.words[i], o = orig ? orig[i - a] : { s: w.s, e: w.e };
+    w.s = +(ns + (o.s - os) * k).toFixed(3); w.e = +Math.min(ne, ns + (o.e - os) * k).toFixed(3);
+  }
+  S.words[a].s = +ns.toFixed(3); S.words[b].e = +ne.toFixed(3);
+}
+function editGroup(gi, text) { const g = S.groups[gi]; mutate(() => { replaceWords(g, text); }); }
+function splitAt(gi, n) {
+  const g = S.groups[gi]; if (!g || n <= 0 || n >= g.words.length) return;
+  mutate(() => { freeze(); S.words[g.words[n].idx].br = true; });
+}
+function splitText(gi, a, b) {
+  const g = S.groups[gi], n = a.split(" ").length;
+  mutate(() => { freeze(); const [first] = rangeOf(g); replaceWords(g, a + " " + b); if (S.words[first + n]) S.words[first + n].br = true; });
+}
+function splitAtPlayhead() {
+  const t = video.currentTime, gi = findGroup(t);
+  if (gi < 0) return toast("Postavi glavu reprodukcije na titl koji želiš da podeliš.");
+  const n = S.groups[gi].words.filter(w => w.s < t).length;
+  if (n <= 0 || n >= S.groups[gi].words.length) return toast("Glava reprodukcije je na početku ili kraju titla — pomeri je između reči.");
+  splitAt(gi, n);
+}
+function mergeNext(gi) {
+  if (gi < 0 || gi >= S.groups.length - 1) return;
+  mutate(() => { freeze(); S.words[S.groups[gi + 1].words[0].idx].br = false; });
+}
+function mergeWithPrev(gi, text) {
+  const g = S.groups[gi];
+  mutate(() => { freeze(); const [first] = rangeOf(g); const n = replaceWords(g, text); if (n && S.words[first]) S.words[first].br = false; });
+}
+function deleteGroup(gi) {
+  const g = S.groups[gi]; if (!g) return;
+  mutate(() => { freeze(); const [a, b] = rangeOf(g); S.words.splice(a, b - a + 1); if (S.words[a]) S.words[a].br = true; });
+}
+function setGroupTime(gi, ns, ne) {
+  const g = S.groups[gi]; if (!g) return;
+  const prevE = gi > 0 ? S.groups[gi - 1].e : 0, nextS = gi < S.groups.length - 1 ? S.groups[gi + 1].s : duration();
+  ns = Math.max(prevE, ns); ne = Math.min(nextS, ne);
+  if (!(ne - ns >= 0.2)) { toast("Titl mora trajati bar 0,2 s i ne sme preklopiti susedne titlove.", true); renderList(); return; }
+  mutate(() => { freeze(); const [a, b] = rangeOf(g); retime(a, b, g.s, g.e, ns, ne); });
+}
+function addGroupAt(t, text = "Novi titl") {
+  const d = duration(); if (!d) return;
+  t = Math.max(0, Math.min(t, d - 0.3));
+  const gi = findGroup(t); if (gi >= 0) t = S.groups[gi].e + 0.02;
+  const nextG = S.groups.find(g => g.s > t);
+  const end = Math.min(t + 1.5, nextG ? nextG.s - 0.02 : d);
+  if (end - t < 0.3) return toast("Nema mesta za novi titl ovde — pomeri glavu reprodukcije u prazninu između titlova.", true);
+  const ok = mutate(() => {
+    freeze();
+    let i = S.words.findIndex(w => w.s >= t); if (i < 0) i = S.words.length;
+    const neu = spread(text.split(" "), t, end, -1); neu[0].br = true;
+    S.words.splice(i, 0, ...neu);
+    if (S.words[i + neu.length]) S.words[i + neu.length].br = true;
+  });
+  if (!ok) return;
+  video.currentTime = t + 0.001;
+  const ni = S.groups.findIndex(g => Math.abs(g.s - t) < 0.005);
+  if (ni >= 0) focusRow(ni, 0, true);
+}
+function offsetAll(sec) {
+  if (!S.words.length || !sec) return;
+  mutate(() => { S.words.forEach(w => { const len = w.e - w.s; w.s = +Math.max(0, w.s + sec).toFixed(3); w.e = +(w.s + len).toFixed(3); }); });
+  toast(`Titlovi pomereni ${sec > 0 ? "kasnije" : "ranije"} za ${Math.abs(Math.round(sec * 1000))} ms.`);
+}
+const FILLER = /^(u+h+m*|u+m+|h+m+|m{2,}h*|e+h+m*|e+r+m+|a+h+|a{3,}|e{3,}|ee+m+)[.,!?…]*$/i;
+function removeFillers() {
+  const n = S.words.filter(w => FILLER.test(w.w)).length;
+  if (!n) return toast("Nema poštapalica (uh, um, hm, eee…).");
+  mutate(() => {
+    const out = []; let carry = false;
+    for (const w of S.words) { if (FILLER.test(w.w)) { if (w.br) carry = true; continue; } if (carry) { w.br = true; carry = false; } out.push(w); }
+    S.words = out;
+  });
+  toast(`Uklonjeno poštapalica: ${n}`);
+}
+function convertScript(fn) {
+  if (!S.words.length) return;
+  if (!S.words.some(w => fn(w.w) !== w.w)) return toast("Tekst je već u tom pismu.");
+  mutate(() => { S.words.forEach(w => { w.w = fn(w.w); }); });
+}
+$("#btnReplace").onclick = () => {
+  const f = $("#find").value; if (!f || !S.words.length) return;
+  const r = $("#replace").value, re = new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+  const n = S.words.reduce((a, w) => a + (w.w.match(re) || []).length, 0);
+  if (!n) return toast("Nema pogodaka.");
+  mutate(() => {
+    const out = []; let carry = false;
+    for (const w of S.words) { w.w = w.w.replace(re, r).trim(); if (!w.w) { if (w.br) carry = true; continue; } if (carry) { w.br = true; carry = false; } out.push(w); }
+    S.words = out;
+  });
+  toast(`Zamenjeno: ${n}`);
+};
+$("#btnAuto").onclick = () => mutate(() => { S.words.forEach(w => { delete w.br; }); S.manual = false; });
+$("#btnAddSub").onclick = $("#btnAddSub2").onclick = () => addGroupAt(video.currentTime);
+$("#btnSplit").onclick = splitAtPlayhead;
+$("#btnTools").onclick = e => {
+  const r = e.currentTarget.getBoundingClientRect();
+  openMenu(r.left, r.bottom + 4, [
+    { label: "Ukloni poštapalice (uh, um, hm…)", run: removeFillers },
+    { label: "Pomeri sve titlove…", run: () => { openModal("#shiftModal"); setTimeout(() => $("#shiftMs").select(), 50); } },
+    "-",
+    { label: "Pretvori u latinicu", run: () => convertScript(cyrToLat) },
+    { label: "Pretvori u ćirilicu", run: () => convertScript(latToCyr) },
+    { label: "Kopiraj ceo tekst", run: () => { navigator.clipboard.writeText(S.groups.map((g, i) => rowText(i)).join("\n")).then(() => toast("Tekst je kopiran.")); } },
+    "-",
+    { label: "Vrati automatsku podelu", disabled: !S.manual, run: () => $("#btnAuto").click() },
+  ]);
+};
+$("#shiftGo").onclick = () => { const ms = parseFloat($("#shiftMs").value); closeModals(); if (ms) offsetAll(ms / 1000); };
+
+/* ---------------------------------------------------------------- kontekst meni */
+function openMenu(x, y, items) {
+  const m = $("#ctx"); m.innerHTML = "";
+  for (const it of items) {
+    if (it === "-") { m.appendChild(document.createElement("hr")); continue; }
+    const b = document.createElement("button");
+    b.innerHTML = esc(it.label) + (it.kb ? `<span class="kb">${it.kb}</span>` : "");
+    if (it.danger) b.className = "danger";
+    b.disabled = !!it.disabled;
+    b.onclick = () => { closeMenu(); it.run(); };
+    m.appendChild(b);
+  }
+  m.classList.add("on");
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.min(x, innerWidth - w - 8) + "px"; m.style.top = Math.min(y, innerHeight - h - 8) + "px";
+}
+function closeMenu() { $("#ctx").classList.remove("on"); }
+document.addEventListener("mousedown", e => { if (!e.target.closest("#ctx") && !e.target.closest("#btnTools") && !e.target.closest(".more")) closeMenu(); });
+function rowMenu(gi, x, y) {
+  const g = S.groups[gi], t = video.currentTime;
+  const inside = t > g.s && t < g.e && g.words.filter(w => w.s < t).length > 0 && g.words.filter(w => w.s < t).length < g.words.length;
+  openMenu(x, y, [
+    { label: "Pusti ovaj titl", run: () => { video.currentTime = g.s + 0.001; video.play(); } },
+    "-",
+    { label: "Podeli na pola", disabled: g.words.length < 2, run: () => splitAt(gi, Math.ceil(g.words.length / 2)) },
+    { label: "Podeli na glavi reprodukcije", kb: "S", disabled: !inside, run: splitAtPlayhead },
+    { label: "Spoji sa prethodnim", disabled: gi === 0, run: () => mergeNext(gi - 1) },
+    { label: "Spoji sa sledećim", disabled: gi >= S.groups.length - 1, run: () => mergeNext(gi) },
+    "-",
+    { label: "Dodaj titl posle", run: () => addGroupAt(g.e + 0.02) },
+    { label: "Obriši titl", danger: true, run: () => deleteGroup(gi) },
+  ]);
+}
+
+/* ---------------------------------------------------------------- lista titlova (levo) */
 function rebuild() {
   if (!S.style) return;
   S.groups = buildGroups(S.words, S.style);
@@ -710,13 +983,14 @@ function rebuild() {
 }
 function renderList() {
   const box = $("#glist");
-  if (!S.groups.length) { box.innerHTML = `<div class="empty">${S.project && S.project.status === "ready" ? "Nema prepoznatog govora." : "Titlovi će se pojaviti ovde posle prepoznavanja govora."}</div>`; return; }
+  $("#manualChip").hidden = !S.manual;
+  lastWordKey = "";
+  if (!S.groups.length) { box.innerHTML = `<div class="empty">${S.project && S.project.status === "ready" ? "Nema prepoznatog govora. Dodaj titl dugmetom + Titl." : "Titlovi će se pojaviti ovde posle prepoznavanja govora."}</div>`; return; }
   const frag = document.createDocumentFragment();
   S.groups.forEach((g, i) => {
     const row = document.createElement("div"); row.className = "grow"; row.dataset.i = i;
-    const raws = g.words.map(w => S.words[w.idx]);
-    const html = raws.map(w => (w.p !== undefined && w.p < 0.5) ? `<span class="lo" title="Nesigurno prepoznato">${esc(w.w)}</span>` : esc(w.w)).join(" ");
-    row.innerHTML = `<div class="t">${fmt(g.s)}</div><div class="e" spellcheck="false">${html}</div>`;
+    const html = g.words.map(w => { const r = S.words[w.idx]; return `<span class="w${r.p !== undefined && r.p < 0.5 ? " lo" : ""}"${r.p !== undefined && r.p < 0.5 ? ' title="Nesigurno prepoznato"' : ""}>${esc(r.w)}</span>`; }).join(" ");
+    row.innerHTML = `<div class="meta"><input class="tin" data-k="s" value="${fmt(g.s, 2)}" spellcheck="false" title="Početak"><span>–</span><input class="tin" data-k="e" value="${fmt(g.e, 2)}" spellcheck="false" title="Kraj"><span class="dur">${(g.e - g.s).toFixed(1)} s</span></div><div class="e" spellcheck="false">${html}</div><button class="more" title="Opcije">⋮</button>`;
     frag.appendChild(row);
   });
   box.innerHTML = ""; box.appendChild(frag);
@@ -726,72 +1000,232 @@ function setActiveRow(gi) {
   if (gi === S.activeGroup) return;
   const box = $("#glist");
   const old = box.querySelector(".grow.on"); if (old) old.classList.remove("on");
+  $$("#tlSubs .blk.on").forEach(b => b.classList.remove("on"));
   S.activeGroup = gi;
   if (gi < 0) return;
+  const blk = $(`#tlSubs .blk[data-i="${gi}"]`); if (blk) blk.classList.add("on");
   const row = box.children[gi]; if (!row || !row.classList.contains("grow")) return;
   row.classList.add("on");
   if (!video.paused && !box.contains(document.activeElement)) row.scrollIntoView({ block: "nearest" });
-  $$(".timeline .blk.on").forEach(b => b.classList.remove("on"));
-  const blk = $(`.timeline .blk[data-i="${gi}"]`); if (blk) blk.classList.add("on");
 }
-$("#glist").addEventListener("click", e => {
-  const row = e.target.closest(".grow"); if (!row) return;
-  const g = S.groups[+row.dataset.i]; if (!g) return;
-  video.currentTime = g.s + 0.001;
-  const ed = row.querySelector(".e");
-  if (e.target.closest(".e") && ed.contentEditable !== "true") { ed.contentEditable = "true"; ed.textContent = ed.textContent; ed.focus(); placeCaretAtClick(ed, e); }
-});
+let lastWordKey = "";
+function markActiveWord() {
+  const gi = S.activeGroup;
+  const key = gi >= 0 && S.groups[gi] ? gi + ":" + activeIndex(S.groups[gi], video.currentTime) : "";
+  if (key === lastWordKey) return;
+  lastWordKey = key;
+  $$("#glist .w.cur").forEach(x => x.classList.remove("cur"));
+  if (!key) return;
+  const [g, k] = key.split(":").map(Number);
+  const row = $("#glist").children[g]; if (!row) return;
+  const ed = row.querySelector(".e"); if (!ed || ed.isContentEditable) return;
+  const sp = ed.querySelectorAll(".w")[k]; if (sp) sp.classList.add("cur");
+}
 function placeCaretAtClick(el, e) {
   let r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
   const sel = getSelection(); sel.removeAllRanges();
   if (r && el.contains(r.startContainer)) sel.addRange(r); else { r = document.createRange(); r.selectNodeContents(el); r.collapse(false); sel.addRange(r); }
 }
+function caretOffset(el) {
+  const sel = getSelection(); if (!sel.rangeCount) return 0;
+  const r = sel.getRangeAt(0), pre = r.cloneRange(); pre.selectNodeContents(el); pre.setEnd(r.startContainer, r.startOffset);
+  return pre.toString().length;
+}
+function focusRow(gi, pos, selectAll) {
+  const row = $("#glist").children[gi]; if (!row || !row.classList.contains("grow")) return;
+  const ed = row.querySelector(".e");
+  ed.contentEditable = "true"; ed.textContent = ed.textContent; ed.focus();
+  row.scrollIntoView({ block: "nearest" });
+  const r = document.createRange(), node = ed.firstChild, sel = getSelection();
+  if (!node) return;
+  if (selectAll) r.selectNodeContents(ed); else { r.setStart(node, Math.min(pos, node.length)); r.collapse(true); }
+  sel.removeAllRanges(); sel.addRange(r);
+}
+$("#glist").addEventListener("click", e => {
+  const row = e.target.closest(".grow"); if (!row) return;
+  const gi = +row.dataset.i, g = S.groups[gi]; if (!g) return;
+  if (e.target.closest(".more")) { const r = e.target.getBoundingClientRect(); rowMenu(gi, r.left - 200, r.bottom + 2); return; }
+  if (e.target.closest(".tin")) return;
+  const ed = row.querySelector(".e");
+  if (ed.isContentEditable) return;
+  video.currentTime = g.s + 0.001;
+  if (e.target.closest(".e")) { ed.contentEditable = "true"; ed.textContent = ed.textContent; ed.focus(); placeCaretAtClick(ed, e); }
+});
+$("#glist").addEventListener("contextmenu", e => {
+  const row = e.target.closest(".grow"); if (!row || e.target.closest("[contenteditable=true]")) return;
+  e.preventDefault(); rowMenu(+row.dataset.i, e.clientX, e.clientY);
+});
+$("#glist").addEventListener("change", e => {
+  if (!e.target.classList.contains("tin")) return;
+  const row = e.target.closest(".grow"), gi = +row.dataset.i, g = S.groups[gi];
+  const v = parseTime(e.target.value);
+  if (v === null) { toast("Vreme upiši kao mm:ss.ss (npr. 01:23.40).", true); renderList(); return; }
+  e.target.dataset.k === "s" ? setGroupTime(gi, v, g.e) : setGroupTime(gi, g.s, v);
+});
 $("#glist").addEventListener("keydown", e => {
-  if (!e.target.classList.contains("e")) return;
-  if (e.key === "Enter") { e.preventDefault(); e.target.blur(); }
-  if (e.key === "Escape") { e.target.dataset.cancel = "1"; e.target.blur(); }
+  if (e.target.classList.contains("tin")) { if (e.key === "Enter") e.target.blur(); if (e.key === "Escape") { e.target.value = e.target.defaultValue; e.target.blur(); } return; }
+  const ed = e.target; if (!ed.classList.contains("e")) return;
+  const gi = +ed.closest(".grow").dataset.i;
+  if (e.key === "Escape") { ed.dataset.cancel = "1"; ed.blur(); return; }
+  if (e.key === "Enter") {
+    e.preventDefault();
+    const pos = caretOffset(ed), txt = ed.textContent;
+    const a = txt.slice(0, pos).replace(/\s+/g, " ").trim(), b = txt.slice(pos).replace(/\s+/g, " ").trim();
+    if (e.shiftKey || !a || !b) { ed.blur(); return; }
+    ed.dataset.skip = "1"; ed.blur();
+    splitText(gi, a, b); focusRow(gi + 1, 0);
+    return;
+  }
+  if (e.key === "Backspace" && gi > 0 && getSelection().isCollapsed && caretOffset(ed) === 0) {
+    e.preventDefault();
+    const prevLen = rowText(gi - 1).length, txt = ed.textContent.replace(/\s+/g, " ").trim();
+    ed.dataset.skip = "1"; ed.blur();
+    if (!txt) { deleteGroup(gi); focusRow(gi - 1, prevLen); return; }
+    mergeWithPrev(gi, txt); focusRow(gi - 1, prevLen + 1);
+  }
 });
 $("#glist").addEventListener("focusout", e => {
   const ed = e.target; if (!ed.classList || !ed.classList.contains("e")) return;
   ed.contentEditable = "false";
-  const row = ed.closest(".grow"), g = S.groups[+row.dataset.i];
+  if (ed.dataset.skip) { delete ed.dataset.skip; return; }
+  const row = ed.closest(".grow"); if (!row) return;
+  const gi = +row.dataset.i, g = S.groups[gi]; if (!g) return;
   if (ed.dataset.cancel) { delete ed.dataset.cancel; renderList(); return; }
-  const before = g.words.map(w => S.words[w.idx].w).join(" ");
   const after = ed.textContent.replace(/\s+/g, " ").trim();
-  if (after === before) { renderList(); return; }
-  editGroup(g, after);
+  if (after === rowText(gi)) { renderList(); return; }
+  editGroup(gi, after);
 });
-/** Zamena teksta jednog titla: isti broj reči -> zadrži vremena; inače raspodela po dužini reči. */
-function editGroup(g, text) {
-  const idxs = g.words.map(w => w.idx), first = idxs[0], last = idxs[idxs.length - 1];
-  const old = S.words.slice(first, last + 1);
-  const toks = text ? text.split(" ") : [];
-  let neu;
-  if (toks.length === old.length) neu = old.map((w, i) => ({ ...w, w: toks[i], p: 1 }));
-  else {
-    const s = old[0].s, e = old[old.length - 1].e, seg = old[0].seg;
-    const wt = toks.map(t => t.length + 1), tot = wt.reduce((a, b) => a + b, 0) || 1;
-    let t = s; neu = toks.map((tk, i) => { const d = (e - s) * wt[i] / tot; const o = { w: tk, s: +t.toFixed(3), e: +(t + d).toFixed(3), seg, p: 1 }; t += d; return o; });
-  }
-  S.words.splice(first, last - first + 1, ...neu);
-  S.dirtyWords = true; commitWords(); rebuild(); scheduleSave();
+function parseTime(str) {
+  const m = String(str).trim().replace(",", ".").match(/^(?:(\d+):)?(?:(\d+):)?(\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const parts = [m[1], m[2], m[3]].filter(x => x !== undefined).map(Number);
+  return parts.reduce((a, v) => a * 60 + v, 0);
 }
-function commitWords() { const tr = S.project.tracks[S.project.active_track]; if (tr) tr.words = S.words; }
-$("#btnReplace").onclick = () => {
-  const f = $("#find").value; if (!f || !S.words.length) return;
-  const r = $("#replace").value; let n = 0;
-  const re = new RegExp(f.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
-  S.words.forEach(w => { const nw = w.w.replace(re, () => { n++; return r; }); w.w = nw; });
-  S.words = S.words.filter(w => w.w.trim());
-  if (!n) return toast("Nema pogodaka.");
-  S.dirtyWords = true; commitWords(); rebuild(); scheduleSave(); toast(`Zamenjeno: ${n}`);
-};
+
+/* ---------------------------------------------------------------- vremenska linija */
+S.pps = 60; S.fit = true; S.wave = null;
+function tlWidth() { return Math.max($("#tl").clientWidth - 2, duration() * S.pps + 40); }
+function fitPps() { const d = duration(); return d ? Math.max(1, ($("#tl").clientWidth - 42) / d) : 60; }
+function setZoom(pps, anchorT, anchorX) {
+  const tl = $("#tl"), fit = fitPps();
+  S.pps = Math.max(fit, Math.min(500, pps)); S.fit = S.pps <= fit + 0.001;
+  const t = anchorT ?? video.currentTime, ax = anchorX ?? tl.clientWidth / 2;
+  renderTimeline();
+  tl.scrollLeft = Math.max(0, t * S.pps - ax);
+  $("#zoomRange").value = Math.round(100 * Math.log(S.pps / fit) / Math.log(500 / fit)) || 0;
+  drawTl(); tick();
+}
+function fitZoom() { setZoom(fitPps(), 0, 0); }
+$("#zoomIn").onclick = () => setZoom(S.pps * 1.6);
+$("#zoomOut").onclick = () => setZoom(S.pps / 1.6);
+$("#zoomFit").onclick = fitZoom;
+$("#zoomRange").oninput = e => { const fit = fitPps(); setZoom(fit * Math.pow(500 / fit, e.target.value / 100)); };
+new ResizeObserver(() => { if (S.fit) fitZoom(); else drawTl(); }).observe($("#tl"));
+$("#tl").addEventListener("scroll", drawTl);
+$("#tl").addEventListener("wheel", e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  e.preventDefault();
+  const tl = $("#tl"), r = tl.getBoundingClientRect(), ax = e.clientX - r.left;
+  setZoom(S.pps * (e.deltaY < 0 ? 1.18 : 1 / 1.18), (ax + tl.scrollLeft) / S.pps, ax);
+}, { passive: false });
+$("#tl").addEventListener("mousedown", e => {
+  if (e.button !== 0 || !S.project) return;
+  const blk = e.target.closest(".blk");
+  if (blk) return startBlockDrag(e, +blk.dataset.i, e.target.classList.contains("l") ? "l" : e.target.classList.contains("r") ? "r" : "m");
+  const tl = $("#tl");
+  const seek = ev => { const r = tl.getBoundingClientRect(); video.currentTime = Math.max(0, Math.min(duration(), (ev.clientX - r.left + tl.scrollLeft) / S.pps)); };
+  seek(e);
+  const mv = ev => seek(ev), up = () => { removeEventListener("mousemove", mv); removeEventListener("mouseup", up); };
+  addEventListener("mousemove", mv); addEventListener("mouseup", up);
+});
+$("#tl").addEventListener("contextmenu", e => {
+  const blk = e.target.closest(".blk"); if (!blk) return;
+  e.preventDefault(); rowMenu(+blk.dataset.i, e.clientX, e.clientY);
+});
+$("#tl").addEventListener("dblclick", e => {
+  const blk = e.target.closest(".blk"); if (blk) focusRow(+blk.dataset.i, 0, true);
+});
+/** Prevlačenje titla: telo = pomeranje, ivice = skraćivanje/produžavanje. Susedni titlovi su granica. */
+function startBlockDrag(e, gi, kind) {
+  e.preventDefault();
+  const x0 = e.clientX; let info = null;
+  const mv = ev => {
+    if (!info) {
+      if (Math.abs(ev.clientX - x0) < 3) return;
+      tlDrag = true;
+      H.undo.push(snapshot()); H.redo = []; updUndo();
+      freeze(); S.groups = buildGroups(S.words, S.style);
+      const g = S.groups[gi], [a, b] = rangeOf(g);
+      info = { a, b, os: g.s, oe: g.e, orig: S.words.slice(a, b + 1).map(w => ({ s: w.s, e: w.e })),
+        prevE: gi > 0 ? S.groups[gi - 1].e : 0, nextS: gi < S.groups.length - 1 ? S.groups[gi + 1].s : duration() };
+    }
+    const dx = (ev.clientX - x0) / S.pps, { os, oe, prevE, nextS } = info;
+    let ns = os, ne = oe;
+    if (kind === "m") { const d = Math.max(prevE - os, Math.min(nextS - oe, dx)); ns = os + d; ne = oe + d; }
+    else if (kind === "l") ns = Math.max(prevE, Math.min(oe - 0.2, os + dx));
+    else ne = Math.min(nextS, Math.max(os + 0.2, oe + dx));
+    retime(info.a, info.b, os, oe, ns, ne, info.orig);
+    S.groups = buildGroups(S.words, S.style);
+    renderTimeline(); lastKey = ""; renderOverlay(true);
+    $("#tc").innerHTML = `<b>${fmt(kind === "r" ? ne : ns, 2)}</b> → ${fmt(ne - ns, 2)}`;
+  };
+  const up = () => {
+    removeEventListener("mousemove", mv); removeEventListener("mouseup", up);
+    tlDrag = false;
+    if (info) { commitEdit(); tick(); }
+    else { video.currentTime = S.groups[gi].s + 0.001; }
+  };
+  addEventListener("mousemove", mv); addEventListener("mouseup", up);
+}
 function renderTimeline() {
-  const tl = $("#timeline"); $$(".blk", tl).forEach(b => b.remove());
-  const d = (S.project && S.project.video && S.project.video.duration) || video.duration || 0; if (!d) return;
+  const subs = $("#tlSubs");
+  $("#tlInner").style.width = tlWidth() + "px";
+  subs.innerHTML = "";
+  if (!duration()) { drawTl(); return; }
   const frag = document.createDocumentFragment();
-  S.groups.forEach((g, i) => { const b = document.createElement("div"); b.className = "blk"; b.dataset.i = i; b.style.left = g.s / d * 100 + "%"; b.style.width = Math.max(0.15, (g.e - g.s) / d * 100) + "%"; frag.appendChild(b); });
-  tl.insertBefore(frag, $("#ph"));
+  S.groups.forEach((g, i) => {
+    const b = document.createElement("div"); b.className = "blk" + (i === S.activeGroup ? " on" : ""); b.dataset.i = i;
+    b.style.left = g.s * S.pps + "px"; b.style.width = Math.max(3, (g.e - g.s) * S.pps) + "px";
+    b.title = g.words.map(w => w.w).join(" ");
+    b.innerHTML = `<span class="h l"></span>${esc(b.title)}<span class="h r"></span>`;
+    frag.appendChild(b);
+  });
+  subs.appendChild(frag);
+  $("#ph").style.left = video.currentTime * S.pps + "px";
+  drawTl();
+}
+/** Lenjir + talasni oblik zvuka, crta se samo vidljivi deo (platno prati skrol). */
+function drawTl() {
+  const tl = $("#tl"), c = $("#tlCanvas"), dpr = devicePixelRatio || 1;
+  const W = tl.clientWidth, Hh = tl.clientHeight;
+  c.style.left = tl.scrollLeft + "px"; c.style.width = W + "px"; c.style.height = Hh + "px";
+  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(Hh * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(Hh * dpr); }
+  const x = c.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, Hh);
+  const d = duration(); if (!d || !S.project) return;
+  const pps = S.pps, t0 = tl.scrollLeft / pps, t1 = (tl.scrollLeft + W) / pps;
+  const step = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600].find(s => s * pps >= 70) || 600;
+  x.fillStyle = "#5d5d66"; x.font = "10px ui-monospace, Menlo, Consolas, monospace";
+  for (let t = Math.floor(t0 / step) * step; t <= t1 + step; t += step) {
+    const px = Math.round((t - t0) * pps);
+    x.fillRect(px, 0, 1, 9);
+    for (let m = 1; m < 5; m++) x.fillRect(Math.round(px + m * step * pps / 5), 0, 1, 4);
+    if (t <= d) x.fillText(fmt(t, step < 1 ? 1 : 0), px + 4, 14);
+  }
+  const w = S.wave;
+  if (w && w.peaks && w.peaks.length) {
+    const top = 76, h = Hh - top - 6, mid = top + h / 2, P = w.peaks, rate = w.rate;
+    x.fillStyle = "#3f5d91";
+    for (let px = 0; px < W; px++) {
+      const a = Math.floor((t0 + px / pps) * rate), b = Math.min(P.length - 1, Math.floor((t0 + (px + 1) / pps) * rate));
+      let m = 0; for (let i = a; i <= Math.max(a, b); i++) if (P[i] > m) m = P[i];
+      if (a >= P.length) break;
+      const hh = Math.max(1, m * h); x.fillRect(px, mid - hh / 2, 1, hh);
+    }
+  }
+}
+async function loadWave(id) {
+  S.wave = null; drawTl();
+  try { const w = await api("GET", `/projects/${id}/waveform`); if (S.project && S.project.id === id) { S.wave = w; drawTl(); } } catch { }
 }
 
 /* ---------------------------------------------------------------- stil */
@@ -859,7 +1293,7 @@ function scheduleSave() {
 async function save() {
   const p = S.project; if (!p) return;
   const body = { style: S.style, active_track: p.active_track, name: $("#projName").value };
-  if (S.dirtyWords) body.tracks = { [p.active_track]: { words: S.words } };
+  if (S.dirtyWords) body.tracks = { [p.active_track]: { words: S.words, manual: !!S.manual } };
   try { await api("PATCH", `/projects/${p.id}`, body); S.dirtyWords = false; $("#saved").textContent = "Sačuvano"; refreshProjects(); }
   catch (e) { $("#saved").textContent = "Nije sačuvano"; toast(e.message, true); }
 }
@@ -893,6 +1327,7 @@ function closeProject() {
   $("#vwrap").hidden = true; $("#placeholder").hidden = false; $("#projName").value = ""; $("#projName").disabled = true;
   $("#btnExport").disabled = true; $("#btnPlay").disabled = true; renderList(); renderTimeline(); overlay.innerHTML = "";
   history.replaceState(null, "", "#");
+  $("#drawer").classList.add("on"); resetHistory(); S.wave = null; drawTl();
 }
 async function openProject(id, keepTime) {
   if (S.saveTimer && S.project) { clearTimeout(S.saveTimer); await save(); }
@@ -902,7 +1337,9 @@ async function openProject(id, keepTime) {
   S.project = p; S.style = { ...S.meta.default_style, ...p.style };
   const tr = p.tracks[p.active_track] || p.tracks.original;
   if (!p.tracks[p.active_track]) p.active_track = "original";
-  S.words = tr ? tr.words : []; S.dirtyWords = false;
+  S.words = tr ? tr.words : []; S.manual = !!(tr && tr.manual); S.dirtyWords = false;
+  if (!same) { resetHistory(); loadWave(id); S.fit = true; }
+  $("#drawer").classList.remove("on");
   history.replaceState(null, "", "#p=" + id);
   $("#projName").value = p.name; $("#projName").disabled = false; $("#saved").textContent = "";
   $("#placeholder").hidden = !!p.video; $("#vwrap").hidden = !p.video;
@@ -910,6 +1347,8 @@ async function openProject(id, keepTime) {
   if (p.video && !(same && keepTime)) { video.src = `${API}/projects/${id}/media?v=${p.updated}`; }
   $("#btnExport").disabled = !p.video || !S.words.length;
   syncStyleUI(); rebuild(); renderTrackInfo(); renderExports(); layoutVideo(); refreshProjects();
+  if (S.fit) requestAnimationFrame(fitZoom);
+  $("#trackLang").hidden = !tr; if (tr) $("#trackLang").textContent = langName(tr.lang);
   const active = (p.active_jobs || []).find(j => j.kind !== "render");
   if (active) watchJob(active, "Obrada"); else if (!S.job) hideStatus();
   const rj = (p.active_jobs || []).find(j => j.kind === "render"); if (rj) watchRender(rj);
@@ -1012,7 +1451,7 @@ function renderTrackInfo() {
 }
 $$("#trackSeg button").forEach(b => b.onclick = () => {
   const p = S.project; if (!p || !p.tracks[b.dataset.track]) return;
-  commitWords(); p.active_track = b.dataset.track; S.words = p.tracks[p.active_track].words; S.dirtyWords = false;
+  commitWords(); p.active_track = b.dataset.track; S.words = p.tracks[p.active_track].words; S.manual = !!p.tracks[p.active_track].manual; S.dirtyWords = false; resetHistory();
   renderTrackInfo(); rebuild(); scheduleSave();
 });
 let provider = null;
@@ -1023,12 +1462,6 @@ $("#btnTranslate").onclick = async () => {
   try { const r = await api("POST", `/projects/${p.id}/translate`, { target: $("#trTarget").value, provider }); watchJob(r.job, "Prevodim titlove"); }
   catch (e) { toast(e.message, true); }
 };
-function convertScript(fn) {
-  if (!S.words.length) return;
-  let n = 0; S.words.forEach(w => { const x = fn(w.w); if (x !== w.w) { w.w = x; n++; } });
-  if (!n) return toast("Tekst je već u tom pismu.");
-  S.dirtyWords = true; commitWords(); rebuild(); scheduleSave();
-}
 $("#toLat").onclick = () => convertScript(cyrToLat);
 $("#toCyr").onclick = () => convertScript(latToCyr);
 
@@ -1046,7 +1479,7 @@ async function doExport(kind) {
   const p = S.project; if (!p || !S.groups.length) return toast("Nema titlova za izvoz.", true);
   if (S.saveTimer) { clearTimeout(S.saveTimer); await save(); }
   const body = { groups: payloadGroups(), style: S.style, quality: quality || S.settings.quality };
-  if (kind === "srt" || kind === "ass") {
+  if (["srt", "ass", "vtt", "txt"].includes(kind)) {
     try {
       const r = await fetch(`${API}/projects/${p.id}/export/${kind}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       if (!r.ok) throw new Error((await r.json()).error);
@@ -1120,7 +1553,7 @@ $$(".tab").forEach(t => t.onclick = () => { $$(".tab").forEach(x => x.classList.
   $("#nf_preset").innerHTML = PRESETS.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
   await refreshProjects();
   const m = location.hash.match(/p=([\w-]+)/);
-  if (m) openProject(m[1]);
+  if (m) openProject(m[1]); else $("#drawer").classList.add("on");
 })();
 </script>
 </body>
