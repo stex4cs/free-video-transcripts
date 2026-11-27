@@ -394,8 +394,8 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
         <div class="sec">
           <h4>Prevedi</h4>
           <div class="field"><label>Na jezik</label><div class="ctl"><select id="trTarget"></select></div></div>
-          <div class="field"><label>Prevodilac</label><div class="seg" id="trProv"><button data-prov="google">Google (online)</button><button data-prov="offline">Offline (NLLB)</button></div></div>
-          <p class="note info on" style="margin-bottom:10px">Prevodi se po rečenicama. Ako Google ne odgovara, automatski se prelazi na offline model (preuzima se jednom, ~620 MB). Prevod zamenjuje prethodni prevod.</p>
+          <div class="field"><label>Prevodilac</label><div class="seg" id="trProv"><button data-prov="google">Google (online)</button><button data-prov="gemma">TranslateGemma (offline)</button></div></div>
+          <p class="note info on" style="margin-bottom:10px">Prevodi se po rečenicama. TranslateGemma 12B prevodi offline, na tvom računaru (preko Ollame, preuzima se jednom, ~8 GB). Ako Google ne odgovara, automatski se prelazi na TranslateGemma. Prevod zamenjuje prethodni prevod.</p>
           <div class="row-btns"><button class="btn primary" id="btnTranslate">Prevedi</button></div>
         </div>
         <div class="sec">
@@ -419,6 +419,7 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
       <div class="field"><label>Jezik govora</label><select id="nf_lang"></select></div>
       <div class="field"><label>Jezik titlova</label><select id="nf_target"></select></div>
       <div class="field"><label>Model</label><select id="nf_model"></select></div>
+      <p class="note info on" id="nf_model_note" style="margin:-4px 0 10px"></p>
       <div class="field"><label>Stil</label><select id="nf_preset"></select></div>
     </div>
     <div class="foot"><button class="btn" data-close>Odustani</button><button class="btn primary" id="nf_go">Pokreni titlovanje</button></div>
@@ -430,10 +431,10 @@ input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; }
   <div class="modal">
     <header><h3>Podešavanja</h3></header>
     <div class="body">
-      <div class="field"><label>Whisper model</label><select id="st_model"></select></div>
+      <div class="field"><label>Model za govor</label><select id="st_model"></select></div>
       <div class="field"><label>Uređaj</label><select id="st_device"><option value="auto">Automatski (GPU → CPU)</option><option value="cuda">NVIDIA GPU (CUDA)</option><option value="mps">Apple GPU (Metal)</option><option value="cpu">Samo procesor (CPU)</option></select></div>
-      <div class="field"><label>Prevodilac</label><select id="st_translator"><option value="google">Google (online, besplatno)</option><option value="offline">Offline NLLB-200</option></select></div>
-      <div class="field"><label>Rezerva</label><label class="ctl" style="gap:8px"><input type="checkbox" id="st_fallback">Ako Google ne radi, prevedi offline</label></div>
+      <div class="field"><label>Prevodilac</label><select id="st_translator"><option value="google">Google (online, besplatno)</option><option value="gemma">TranslateGemma 12B (offline)</option></select></div>
+      <div class="field"><label>Rezerva</label><label class="ctl" style="gap:8px"><input type="checkbox" id="st_fallback">Ako Google ne radi, prevedi offline (TranslateGemma)</label></div>
       <div class="field"><label>Srpsko pismo</label><select id="st_script"><option value="latin">Latinica</option><option value="cyrillic">Ćirilica</option></select></div>
       <div class="field"><label>Kvalitet izvoza</label><select id="st_quality"><option value="standard">Standardni (brže)</option><option value="best">Najbolji (sporije)</option></select></div>
       <p class="note info on" id="st_ff"></p>
@@ -1664,7 +1665,7 @@ function newProjectDialog(file) {
   S.file = file;
   $("#nf_file").textContent = file.name; $("#nf_size").textContent = fmtSize(file.size);
   $("#nf_name").value = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
-  $("#nf_model").value = S.settings.whisper_model;
+  $("#nf_model").value = S.settings.whisper_model; modelNote();
   openModal("#newModal"); setTimeout(() => $("#nf_name").select(), 50);
 }
 $("#nf_go").onclick = async () => {
@@ -1741,8 +1742,8 @@ function watchJob(job, title) {
 function renderTrackInfo() {
   const p = S.project, o = p && p.tracks.original, t = p && p.tracks.translation;
   $("#trackInfo").innerHTML = !p ? "" :
-    `<dt>Original</dt><dd>${o ? `${langName(o.lang)} · ${o.words.length} reči${o.edited ? " · izmenjen" : ""}` : "—"}</dd>` +
-    `<dt>Prevod</dt><dd>${t ? `${langName(t.lang)} · ${t.provider === "offline" ? "offline NLLB" : "Google"} · ${t.words.length} reči` : "nema"}</dd>`;
+    `<dt>Original</dt><dd>${o ? `${langName(o.lang)}${o.model ? " · " + esc(o.model) : ""} · ${o.words.length} reči${o.edited ? " · izmenjen" : ""}` : "—"}</dd>` +
+    `<dt>Prevod</dt><dd>${t ? `${langName(t.lang)} · ${({ offline: "offline NLLB", gemma: "TranslateGemma" })[t.provider] || "Google"} · ${t.words.length} reči` : "nema"}</dd>`;
   $$("#trackSeg button").forEach(b => { b.classList.toggle("on", p && b.dataset.track === p.active_track); b.disabled = !p || !p.tracks[b.dataset.track]; });
   if (p && p.target_lang) $("#trTarget").value = p.target_lang;
 }
@@ -1810,13 +1811,22 @@ function watchRender(job) {
   poll();
 }
 
+const MODEL_NOTES = {
+  qwen: "Qwen3-ASR: 30 jezika (engleski, nemački, ruski, kineski, arapski, turski…). Tačno vreme reči samo za 11 jezika. Za srpski/hrvatski/bosanski se automatski koristi Whisper.",
+  parakeet: "Parakeet v3: 25 evropskih jezika, radi na procesoru i vrlo je brz. Za srpski/bosanski se automatski koristi Whisper.",
+};
+function modelNote() {
+  const m = $("#nf_model").value, n = m.startsWith("qwen") ? MODEL_NOTES.qwen : m.startsWith("parakeet") ? MODEL_NOTES.parakeet : "";
+  $("#nf_model_note").textContent = n; $("#nf_model_note").style.display = n ? "" : "none";
+}
+
 /* ---------------------------------------------------------------- podešavanja */
 $("#btnSettings").onclick = async () => {
   const s = S.settings;
   $("#st_model").value = s.whisper_model; $("#st_device").value = s.device; $("#st_translator").value = s.translator;
   $("#st_fallback").checked = s.auto_fallback; $("#st_script").value = s.script; $("#st_quality").value = s.quality;
   const h = await api("GET", "/health").catch(() => null);
-  $("#st_ff").textContent = h ? (h.ffmpeg.ok ? "FFmpeg: " + h.ffmpeg.version : h.ffmpeg.error) : "";
+  $("#st_ff").textContent = h ? (h.ffmpeg.ok ? "FFmpeg: " + h.ffmpeg.version : h.ffmpeg.error) + (h.ollama ? " · Ollama: " + (h.ollama.running ? "radi" : h.ollama.installed ? "instalirana (pokreće se sama)" : "nije instalirana, TranslateGemma neće raditi") : "") : "";
   openModal("#setModal");
 };
 $("#st_save").onclick = async () => {
@@ -1844,9 +1854,10 @@ $$(".tab").forEach(t => t.onclick = () => { $$(".tab").forEach(x => x.classList.
   $("#nf_lang").innerHTML = `<option value="auto">Automatski</option>` + langOpts;
   $("#nf_target").innerHTML = `<option value="same">Isti kao govor</option>` + langOpts;
   $("#trTarget").innerHTML = langOpts; $("#trTarget").value = "en";
-  const models = { "large-v3-turbo": "large-v3-turbo (preporučeno)", "large-v3": "large-v3 (najtačniji, sporiji)", medium: "medium", small: "small (najbrži)" };
+  const models = { "large-v3-turbo": "Whisper large-v3-turbo (preporučeno)", "large-v3": "Whisper large-v3 (najtačniji, sporiji)",
+    "qwen3-asr-1.7b": "Qwen3-ASR 1.7B (strani jezici)", "parakeet-v3": "NVIDIA Parakeet v3 (evropski jezici, vrlo brz)" };
   const mopts = S.meta.models.map(m => `<option value="${m}">${models[m] || m}</option>`).join("");
-  $("#nf_model").innerHTML = mopts; $("#st_model").innerHTML = mopts;
+  $("#nf_model").innerHTML = mopts; $("#st_model").innerHTML = mopts; $("#nf_model").onchange = modelNote;
   renderMyPresets();
   await refreshProjects();
   const m = location.hash.match(/p=([\w-]+)/);

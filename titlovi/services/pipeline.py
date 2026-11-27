@@ -49,7 +49,7 @@ def process_job(svc: ProjectService, cfg: AppConfig, settings: dict, pid: str, *
 
         def save_tr(q: dict) -> None:
             q["tracks"]["original"] = {"lang": lang, "words": words, "device": res["device"],
-                                       "model": model or settings["whisper_model"]}
+                                       "model": res.get("model") or model or settings["whisper_model"]}
             q["detected_lang"] = lang
             q["source_lang"] = language or "auto"
             q["status"] = "ready"
@@ -69,7 +69,7 @@ def process_job(svc: ProjectService, cfg: AppConfig, settings: dict, pid: str, *
 
 def _do_translate(ctx, svc, cfg, settings, pid, words, src, target, provider, lo, hi):
     result = tl.translate_words(words, src, target, provider=provider, auto_fallback=settings["auto_fallback"],
-                                script=settings["script"], models_dir=cfg.models_dir, progress=ctx.stage(lo, hi))
+                                script=settings["script"], progress=ctx.stage(lo, hi), free_gpu=tr.unload_all)
 
     def save(q: dict) -> None:
         q["tracks"]["translation"] = {**result, "source_lang": src}
@@ -78,7 +78,7 @@ def _do_translate(ctx, svc, cfg, settings, pid, words, src, target, provider, lo
 
     svc.mutate(pid, save)
     if result["provider"] != provider:
-        ctx.progress(hi, "Prevedeno offline (Google nije bio dostupan)")
+        ctx.progress(hi, "Prevedeno offline (TranslateGemma), Google nije bio dostupan")
     return result
 
 

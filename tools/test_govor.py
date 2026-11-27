@@ -1,4 +1,4 @@
-"""Pravi test sa govorom: Whisper transkripcija + Google i offline (NLLB) prevod.
+"""Pravi test sa govorom: Whisper transkripcija + Google i offline (TranslateGemma) prevod.
 Pokretanje (server radi):  .venv/bin/python tools/test_govor.py test_izlaz/govor_9x16.mp4 sr
 """
 import sys
@@ -25,12 +25,12 @@ def main():
     print("  prve reči:", [(w["w"], w["s"], w["e"]) for w in o["words"][:4]])
     tr = p["tracks"]["translation"]
     print(f"Prevod Google→{tr['lang']} ({tr['provider']}): {text(p, 'translation')}")
-    j = wait(call("POST", f"/projects/{p['id']}/translate", {"target": "de", "provider": "offline"})["job"])
+    j = wait(call("POST", f"/projects/{p['id']}/translate", {"target": "de", "provider": "gemma"})["job"])
     p = call("GET", f"/projects/{p['id']}")
-    print(f"Prevod offline→de ({p['tracks']['translation']['provider']}): {text(p, 'translation')}")
-    j = wait(call("POST", f"/projects/{p['id']}/translate", {"target": "sr", "provider": "offline"})["job"])
+    print(f"Prevod TranslateGemma→de ({p['tracks']['translation']['provider']}): {text(p, 'translation')}")
+    j = wait(call("POST", f"/projects/{p['id']}/translate", {"target": "sr", "provider": "gemma"})["job"])
     p = call("GET", f"/projects/{p['id']}")
-    print(f"Prevod offline→sr ({p['tracks']['translation']['provider']}): {text(p, 'translation')}")
+    print(f"Prevod TranslateGemma→sr ({p['tracks']['translation']['provider']}): {text(p, 'translation')}")
     call("DELETE", f"/projects/{p['id']}")
 
 

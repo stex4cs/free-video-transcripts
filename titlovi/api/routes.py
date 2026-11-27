@@ -79,7 +79,10 @@ def _groups_style(data: dict) -> tuple[list, dict]:
 @api.get("/health")
 def health():
     ff = find_ffmpeg()
+    from ..core.translate import ollama_status
+
     return jsonify({"ok": True, "ffmpeg": {"ok": ff.ok, "version": ff.version, "error": ff.error},
+                    "ollama": ollama_status(),
                     "mode": current_app.config["TITLOVI"].mode})
 
 
@@ -191,7 +194,7 @@ def translate(pid):
     if target not in L.NAMES:
         raise ValueError("Izaberi jezik prevoda.")
     provider = d.get("provider")
-    if provider not in (None, "google", "offline"):
+    if provider not in (None, "google", "gemma"):
         raise ValueError("Nepoznat prevodilac.")
     fn = pipeline.translate_job(svc(), current_app.config["TITLOVI"], settings(), pid, target=target, provider=provider)
     return submit("translate", pid, fn)

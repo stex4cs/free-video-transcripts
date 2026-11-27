@@ -45,18 +45,18 @@ class AppConfig:
 
 
 DEFAULT_SETTINGS = {
-    "whisper_model": "large-v3-turbo",   # large-v3-turbo | large-v3 | medium | small
+    "whisper_model": "large-v3-turbo",   # large-v3-turbo | large-v3 | qwen3-asr-1.7b | parakeet-v3
     "device": "auto",                    # auto | cpu | cuda | mps
-    "translator": "google",              # google | offline
-    "auto_fallback": True,               # Google ne radi -> offline
+    "translator": "google",              # google | gemma (TranslateGemma 12B, offline preko Ollame)
+    "auto_fallback": True,               # Google ne radi -> TranslateGemma
     "script": "latin",                   # latin | cyrillic (za srpski)
     "quality": "standard",               # standard (veryfast) | best (slow)
     "custom_presets": [],                # [{"id", "name", "style"}] — "Moji stilovi"
 }
 CHOICES = {
-    "whisper_model": {"large-v3-turbo", "large-v3", "medium", "small"},
+    "whisper_model": {"large-v3-turbo", "large-v3", "qwen3-asr-1.7b", "parakeet-v3"},
     "device": {"auto", "cpu", "cuda", "mps"},
-    "translator": {"google", "offline"},
+    "translator": {"google", "gemma"},
     "script": {"latin", "cyrillic"},
     "quality": {"standard", "best"},
 }
@@ -75,7 +75,8 @@ class SettingsStore:
                     data = json.loads(self.path.read_text(encoding="utf-8"))
                 except Exception:
                     data = {}
-            return {**DEFAULT_SETTINGS, **{k: v for k, v in data.items() if k in DEFAULT_SETTINGS}}
+            return {**DEFAULT_SETTINGS, **{k: v for k, v in data.items()
+                                           if k in DEFAULT_SETTINGS and (k not in CHOICES or v in CHOICES[k])}}
 
     def update(self, patch: dict) -> dict:
         cur = self.get()

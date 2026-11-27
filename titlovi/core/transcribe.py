@@ -1,4 +1,9 @@
-"""Transkripcija sa vremenom za svaku reč (faster-whisper, lokalno)."""
+"""Transkripcija sa vremenom za svaku reč, lokalno.
+
+Whisper (faster-whisper) je podrazumevan i jedini dobro radi srpski/hrvatski/bosanski.
+Qwen3-ASR i NVIDIA Parakeet (asr_engines.py) su dodatni modeli za strane jezike; ako
+jezik ne podržavaju, automatski se prelazi na Whisper large-v3-turbo.
+"""
 from __future__ import annotations
 
 import logging
@@ -9,15 +14,25 @@ from typing import Callable
 
 log = logging.getLogger("titlovi.transcribe")
 
-MODELS = ["large-v3-turbo", "large-v3", "medium", "small"]
+WHISPER_MODELS = ["large-v3-turbo", "large-v3"]
+EXTRA_MODELS = ["qwen3-asr-1.7b", "parakeet-v3"]
+MODELS = WHISPER_MODELS + EXTRA_MODELS
 _cache: dict[tuple, object] = {}
 _lock = threading.Lock()
 
 Progress = Callable[[float, str], None]
 
 
-class Cancelled(Exception):
-    pass
+from .asr_engines import Cancelled  # noqa: E402  (isti izuzetak za sve modele)
+
+
+def unload_all() -> None:
+    """Oslobađa memoriju (i GPU) svih modela za govor — npr. pre lokalnog prevoda."""
+    from . import asr_engines
+
+    with _lock:
+        _cache.clear()
+    asr_engines.unload()
 
 
 def _load(model: str, device: str, compute: str, root: Path):
@@ -27,6 +42,9 @@ def _load(model: str, device: str, compute: str, root: Path):
     with _lock:
         if key not in _cache:
             _cache.clear()  # jedan model u memoriji
+            from . import asr_engines
+
+            asr_engines.unload()
             _cache[key] = WhisperModel(model, device=device, compute_type=compute,
                                        download_root=str(root), cpu_threads=max(1, (os.cpu_count() or 4) - 1))
         return _cache[key]
@@ -54,6 +72,23 @@ def transcribe(media: Path, *, language: str | None, model: str, device_pref: st
     CUDA greške (fale cuBLAS/cuDNN) često izlaze tek tokom transcribe, pa se ceo
     prolaz hvata i ponavlja na sledećem uređaju (CUDA -> MPS -> CPU int8).
     """
+    if model in EXTRA_MODELS:
+        from . import asr_engines as X
+
+        try:
+            if model == "parakeet-v3":
+                res = X.transcribe_parakeet(media, language=language, models_dir=models_dir.parent,
+                                            progress=progress, cancel=cancel)
+            else:
+                res = X.transcribe_qwen(media, language=language, model=model, device_pref=device_pref,
+                                        models_dir=models_dir.parent, progress=progress, cancel=cancel)
+            return {**res, "model": model}
+        except X.UnsupportedLanguage as e:
+            from .languages import name
+
+            progress(0.0, f"{model} ne podržava jezik {name(e.lang)} — koristim Whisper large-v3-turbo")
+            language, model = e.lang, "large-v3-turbo"
+
     attempts = []
     if device_pref in ("auto", "cuda") and _cuda_available():
         attempts.append(("cuda", "float16"))
@@ -66,7 +101,7 @@ def transcribe(media: Path, *, language: str | None, model: str, device_pref: st
         try:
             progress(0.0, f"Učitavam model {model} ({device}) — prvi put se preuzima")
             m = _load(model, device, compute, models_dir)
-            return _run(m, media, language, duration, progress, cancel, device)
+            return {**_run(m, media, language, duration, progress, cancel, device), "model": model}
         except Cancelled:
             raise
         except Exception as e:  # noqa: BLE001

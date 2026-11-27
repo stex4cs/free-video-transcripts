@@ -23,11 +23,19 @@ if not exist ".venv\Scripts\python.exe" (
   %PY% -m venv .venv || (pause & exit /b 1)
 )
 
-if not exist ".venv\.req-ok" (
+rem .req-v2: posle dodavanja Qwen3-ASR / Parakeet (torch) paketi se instaliraju ponovo
+if not exist ".venv\.req-v2" (
   echo Instaliram potrebne pakete ^(samo prvi put, par minuta^)...
   ".venv\Scripts\python.exe" -m pip install --upgrade pip -q
+  where nvidia-smi >nul 2>&1
+  if errorlevel 1 (
+    ".venv\Scripts\python.exe" -m pip install torch || (echo Instalacija nije uspela. & pause & exit /b 1)
+  ) else (
+    echo NVIDIA GPU pronadjen - instaliram PyTorch sa CUDA podrskom ^(~2,5 GB^)...
+    ".venv\Scripts\python.exe" -m pip install torch --index-url https://download.pytorch.org/whl/cu126 || (echo Instalacija nije uspela. & pause & exit /b 1)
+  )
   ".venv\Scripts\python.exe" -m pip install -r requirements.txt || (echo Instalacija nije uspela. & pause & exit /b 1)
-  echo ok> ".venv\.req-ok"
+  echo ok> ".venv\.req-v2"
 )
 
 where ffmpeg >nul 2>&1
@@ -36,6 +44,13 @@ if errorlevel 1 (
   echo UPOZORENJE: FFmpeg nije pronadjen ^(potreban za izvoz MP4 sa titlovima^).
   echo Instaliraj:  winget install Gyan.FFmpeg   ^(pa ponovo pokreni start.bat^)
   echo.
+)
+
+if not exist "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" (
+  where ollama >nul 2>&1
+  if errorlevel 1 (
+    echo Napomena: za najbolji offline prevod ^(TranslateGemma^) instaliraj Ollamu:  winget install Ollama.Ollama
+  )
 )
 
 ".venv\Scripts\python.exe" run.py

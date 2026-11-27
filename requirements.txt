@@ -1,8 +1,10 @@
 flask>=3.0
 faster-whisper>=1.1.0
 ctranslate2>=4.5.0
-sentencepiece>=0.2.0
 huggingface_hub>=0.24
 deep-translator>=1.11.4
 fonttools>=4.53
 requests>=2.31
+# dodatni modeli za govor (strani jezici); torch instalira start.bat/start.command
+qwen-asr>=0.0.6
+onnx-asr[hub]>=0.12

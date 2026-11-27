@@ -1,8 +1,8 @@
 # Titlovi Studio — uputstvo
 
 Lokalni program za automatsko titlovanje videa i prevod titlova. Radi na tvom računaru,
-bez pretplate i bez plaćenih API-ja. Govor se prepoznaje lokalno (Whisper), a prevod je
-besplatan: Google (online) ili offline model (NLLB-200).
+bez pretplate i bez plaćenih API-ja. Govor se prepoznaje lokalno (Whisper, Qwen3-ASR ili NVIDIA
+Parakeet), a prevod je besplatan: Google (online) ili offline (TranslateGemma 12B).
 
 ## 1. Instalacija (jednom)
 
@@ -11,12 +11,14 @@ besplatan: Google (online) ili offline model (NLLB-200).
 2. FFmpeg **sa libass podrškom**: `brew install ffmpeg-full`
    > Običan `brew install ffmpeg` od 2025. nema `subtitles` filter, pa izvoz MP4 ne bi radio.
    > Program sam pronalazi `ffmpeg-full`, nije potrebno menjati PATH.
-3. Dupli klik na **`start.command`** (ako Mac blokira: desni klik → Open).
+3. Ollama (za offline prevod): `brew install ollama`
+4. Dupli klik na **`start.command`** (ako Mac blokira: desni klik → Open).
 
 ### Windows
 1. Python 3.12: `winget install Python.Python.3.12` (ili sa python.org, uz „Add to PATH“)
 2. FFmpeg: `winget install Gyan.FFmpeg` (može i `winget install ffmpeg`; to je ista „full“ verzija sa libass-om)
-3. Dupli klik na **`start.bat`**.
+3. Ollama (za offline prevod): `winget install Ollama.Ollama`
+4. Dupli klik na **`start.bat`**. Ako imaš NVIDIA karticu, instalira se PyTorch sa CUDA podrškom (~2,5 GB).
 
 Prvo pokretanje pravi `.venv` i instalira pakete (nekoliko minuta). Posle toga program
 se otvara za par sekundi na adresi **http://127.0.0.1:7860**, a browser se otvara sam.
@@ -25,9 +27,12 @@ se otvara za par sekundi na adresi **http://127.0.0.1:7860**, a browser se otvar
 | Model | Veličina | Kada |
 |---|---|---|
 | Whisper large-v3-turbo | ~1,6 GB | prvo prepoznavanje govora |
-| NLLB-200 600M (offline prevod, licenca CC-BY-NC: samo nekomercijalno) | ~620 MB | prvi offline prevod (ili kada Google ne radi) |
+| TranslateGemma 12B (preko Ollame) | ~8 GB | prvi offline prevod (ili kada Google ne radi) |
+| Qwen3-ASR 1.7B + ForcedAligner 0.6B | ~4,5 GB | kada izabereš Qwen |
+| NVIDIA Parakeet TDT 0.6B v3 (int8) | ~670 MB | kada izabereš Parakeet |
+| Whisper small (prepoznavanje jezika za Qwen/Parakeet) | ~460 MB | kada je jezik govora „Automatski“ |
 
-Modeli se čuvaju u folderu `modeli/`.
+Modeli se čuvaju u folderu `modeli/` (TranslateGemma čuva Ollama u svom folderu).
 
 ## 2. Rad u programu
 
@@ -93,12 +98,21 @@ Projekti i novi video su u dugmetu **Projekti** gore levo (fioka se sama otvori 
 Sve izmene se čuvaju same. Projekti su u folderu `projekti/` i možeš im se vratiti kasnije.
 
 ## 3. Podešavanja (⚙ gore desno)
-- **Whisper model**: `large-v3-turbo` (preporučeno), `large-v3` (najtačniji, sporiji),
-  `medium`, `small` (najbrži).
+- **Model za govor**:
+  - Whisper `large-v3-turbo` (preporučeno) ili `large-v3` (najtačniji, sporiji).
+    Jedini dobro radi srpski, hrvatski i bosanski.
+  - **Qwen3-ASR 1.7B**: za strane jezike (30 jezika: engleski, nemački, francuski, španski, ruski,
+    kineski, japanski, arapski, turski…). Tačno vreme svake reči daje Qwen3-ForcedAligner za 11 jezika
+    (engleski, nemački, francuski, španski, italijanski, portugalski, ruski, kineski, japanski, korejski,
+    kantonski); za ostale se vreme raspodeljuje unutar kratkih delova govora.
+  - **NVIDIA Parakeet v3**: 25 evropskih jezika, radi na procesoru i vrlo je brz.
+  - Ako izabrani model ne podržava jezik govora, program sam pređe na Whisper large-v3-turbo.
+    Kada je jezik „Automatski“, jezik se prvo prepozna Whisper small modelom.
 - **Uređaj**: Automatski bira NVIDIA GPU (CUDA), zatim Apple GPU (Metal), pa procesor.
   Ako GPU javi grešku (npr. fale cuBLAS/cuDNN), program sam pređe na procesor.
-- **Prevodilac**: Google (online, besplatno) ili Offline NLLB. Uz opciju *Rezerva*, kada
-  Google ne odgovara, prevod se automatski radi offline.
+- **Prevodilac**: Google (online, besplatno) ili **TranslateGemma 12B** (offline, lokalno preko Ollame;
+  na kartici sa 8 GB deo radi na procesoru, ~2 s po rečenici). Uz opciju *Rezerva*, kada Google ne
+  odgovara, prevod se automatski radi sa TranslateGemma. Ollama se pokreće sama.
 - **Srpsko pismo**: latinica ili ćirilica. Whisper i Google često vraćaju ćirilicu, pa se
   srpski tekst sam pretvara u izabrano pismo.
 - **Kvalitet izvoza**: Standardni (`veryfast`) ili Najbolji (`slow`). U oba slučaja je CRF 18.
@@ -130,6 +144,6 @@ Server mora da radi:
 - `.venv/bin/python tools/test_e2e.py`: pravi probne videe (ffmpeg lavfi, i telefon sa
   rotacijom), ubacuje lažne reči sa č ć š ž đ i ćirilicom, renderuje sve modove i izvlači PNG
   frejmove u `test_izlaz/`.
-- `.venv/bin/python tools/test_govor.py video.mp4 en`: pravo prepoznavanje + Google i offline prevod.
+- `.venv/bin/python tools/test_govor.py video.mp4 en`: pravo prepoznavanje + Google i TranslateGemma prevod.
 - `tools/test_preview.py` (zahteva Playwright): poređenje pregleda u browseru i libass rendera
   na istom frejmu.

@@ -19,6 +19,7 @@ fi
 if [ ! -f .venv/.req-ok ] || [ requirements.txt -nt .venv/.req-ok ]; then
   echo "Instaliram potrebne pakete (samo prvi put, par minuta)..."
   .venv/bin/python -m pip install --upgrade pip -q
+  .venv/bin/python -m pip install torch || { read -r -p "Instalacija nije uspela. Enter za izlaz..."; exit 1; }
   .venv/bin/python -m pip install -r requirements.txt || { read -r -p "Instalacija nije uspela. Enter za izlaz..."; exit 1; }
   touch .venv/.req-ok
 fi
@@ -30,6 +31,10 @@ if [ ! -x /opt/homebrew/opt/ffmpeg-full/bin/ffmpeg ] && [ ! -x /usr/local/opt/ff
     echo "Instaliraj:  brew install ffmpeg-full"
     echo ""
   fi
+fi
+
+if ! command -v ollama >/dev/null 2>&1 && [ ! -d /Applications/Ollama.app ]; then
+  echo "Napomena: za najbolji offline prevod (TranslateGemma) instaliraj Ollamu:  brew install ollama"
 fi
 
 exec .venv/bin/python run.py

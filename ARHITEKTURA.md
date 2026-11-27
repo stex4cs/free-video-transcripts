@@ -8,7 +8,7 @@ static/index.html          UI (čist JS). Grupisanje reči u titlove, pregled u�
         │  REST /api/v1 (JSON, polling poslova)
 titlovi/api/routes.py      tanak HTTP sloj: validacija -> servis/posao -> JSON
 titlovi/services/          projekti (CRUD, upload) + pipeline (obrada, prevod, render)
-titlovi/core/              čista domena, bez Flask-a: media, transcribe, translate,
+titlovi/core/              čista domena, bez Flask-a: media, transcribe (+ asr_engines: Qwen3-ASR, Parakeet), translate,
                            translit, subtitles (ASS/SRT), render, fonts, languages
 titlovi/infra/             zamenljive implementacije:
    storage.py   Storage      -> LocalStorage (projekti/)       | SaaS: S3/R2Storage
@@ -43,13 +43,12 @@ titlovi/app.py             app factory: ovde se biraju implementacije
 3. **Skladište**: `S3Storage(Storage)`. Upload ide direktno u bucket preko presigned URL-a,
    a `workdir()` na workeru preuzme video u lokalni temp i posle vrati `izvoz/`.
 4. **Red poslova**: `RqJobQueue(JobQueue)` sa Redis-om. Workeri rade na GPU mašinama
-   (CUDA float16 je već podržan), a Whisper i NLLB modeli ostaju u memoriji workera.
+   (CUDA float16 je već podržan), a modeli za govor ostaju u memoriji workera.
    API i frontend se ne menjaju (polling `/api/v1/jobs/<id>`; kasnije SSE).
 5. **Kvote i naplata**: minuti obrade po planu (`Identity.plan`), proveravaju se u `submit()`
    pre `process`/`render`. Stripe webhook menja plan.
 6. **Server**: `gunicorn "titlovi.app:create_app()"` iza nginx-a, statika i fontovi na CDN-u,
    a `MAX_CONTENT_LENGTH` i limit trajanja videa idu po planu.
 7. **Prevod u SaaS-u**: neslužbeni Google endpoint nije za produkciju sa mnogo korisnika.
-   **NLLB-200 je CC-BY-NC 4.0, dakle samo za nekomercijalnu upotrebu**, pa ga plaćeni SaaS ne sme koristiti.
-   Za komercijalnu verziju postoje tri opcije iza istog `translate_words()`: MADLAD-400 (Apache 2.0, CTranslate2),
-   Opus-MT / MarianMT (CC-BY 4.0, po paru jezika) ili plaćeni Google/DeepL API.
+   Offline prevod je TranslateGemma 12B (Gemma Terms of Use dozvoljavaju komercijalnu upotrebu); na serveru
+   ide preko vLLM-a umesto Ollame, iza istog `translate_words()`. Druga opcija je plaćeni Google/DeepL API.

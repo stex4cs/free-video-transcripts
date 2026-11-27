@@ -2,25 +2,24 @@
 
 - "google": deep-translator (bez ključa), više redova po zahtevu spojenih sa \\n,
   retry + pauza kada Google uspori zahteve.
-- "offline": NLLB-200 distilled 600M u CTranslate2 formatu (radi bez interneta).
-Ako Google ne radi, automatski se prelazi na offline.
+- "gemma": Google TranslateGemma 12B lokalno preko Ollame (offline). Ollama se pokreće sama
+  ako je instalirana, a model se preuzima pri prvom korišćenju (~8 GB).
+Ako Google ne radi, automatski se prelazi na TranslateGemma.
 """
 from __future__ import annotations
 
 import logging
+import os
 import re
-import threading
 import time
-from pathlib import Path
 from typing import Callable
 
 from . import languages as L
-from .translit import apply_script, lat_to_cyr
+from .translit import apply_script
 
 log = logging.getLogger("titlovi.translate")
 Progress = Callable[[float, str], None]
 
-NLLB_REPO = "JustFrederik/nllb-200-distilled-600M-ct2-int8"
 GOOGLE_CHUNK = 3800
 
 
@@ -118,67 +117,127 @@ def google_translate(texts: list[str], src: str, tgt: str, progress: Progress) -
     return out
 
 
-# ---------------------------------------------------------------- NLLB offline
-class _Nllb:
-    def __init__(self) -> None:
-        self.lock = threading.Lock()
-        self.translator = None
-        self.sp = None
-
-    def load(self, models_dir: Path, progress: Progress):
-        with self.lock:
-            if self.translator is not None:
-                return
-            import ctranslate2
-            import sentencepiece as spm
-            from huggingface_hub import snapshot_download
-
-            target = models_dir / "nllb-200-600M-ct2-int8"
-            if not (target / "model.bin").exists():
-                progress(0.0, "Preuzimam offline model za prevod (~620 MB, samo prvi put)")
-                snapshot_download(NLLB_REPO, local_dir=str(target),
-                                  allow_patterns=["*.bin", "*.json", "*.txt", "*.model"])
-            self.sp = spm.SentencePieceProcessor(model_file=str(target / "sentencepiece.bpe.model"))
-            dev = "cuda" if ctranslate2.get_cuda_device_count() > 0 else "cpu"
-            self.translator = ctranslate2.Translator(str(target), device=dev, compute_type="int8" if dev == "cpu" else "int8_float16")
+# ---------------------------------------------------------------- TranslateGemma (Ollama)
+OLLAMA_URL = os.environ.get("TITLOVI_OLLAMA", "http://127.0.0.1:11434")
+GEMMA_MODEL = "translategemma:12b"
+GEMMA_PROMPT = ("You are a professional {sl} ({sc}) to {tl} ({tc}) translator. Your goal is to accurately convey "
+                "the meaning and nuances of the original {sl} text while adhering to {tl} grammar, vocabulary, and "
+                "cultural sensitivities. Produce only the {tl} translation, without any additional explanations or "
+                "commentary. Please translate the following {sl} text into {tl}:\n\n\n{text}")
+_QUOTES = "\"'„“”«»"
 
 
-_nllb = _Nllb()
+def _ollama_exe() -> str | None:
+    import shutil
+
+    cands = [shutil.which("ollama") or ""]
+    if os.name == "nt":
+        cands.append(os.path.join(os.environ.get("LOCALAPPDATA", ""), "Programs", "Ollama", "ollama.exe"))
+    else:
+        cands += ["/usr/local/bin/ollama", "/opt/homebrew/bin/ollama",
+                  "/Applications/Ollama.app/Contents/Resources/ollama"]
+    return next((c for c in cands if c and os.path.exists(c)), None)
 
 
-def nllb_translate(texts: list[str], src: str, tgt: str, models_dir: Path, progress: Progress) -> list[str]:
-    if src not in L.NLLB or tgt not in L.NLLB:
-        raise RuntimeError(f"Offline prevod ne podržava {L.name(src)} → {L.name(tgt)}")
-    _nllb.load(models_dir, progress)
-    s_code, t_code = L.NLLB[src], L.NLLB[tgt]
-    # NLLB je učen na pojedinačnim rečenicama; duži unos zna da izostavi rečenicu
-    sent: list[str] = []
-    owner: list[int] = []
-    for i, t in enumerate(texts):
-        parts = [x for x in re.split(r"(?<=[.!?…])\s+", t.strip()) if x] or [""]
-        sent += parts
-        owner += [i] * len(parts)
-    flat = _nllb_batch(sent, src, s_code, t_code, progress)
+def _ollama_up(timeout: float = 2.0) -> bool:
+    import requests
+
+    try:
+        return requests.get(f"{OLLAMA_URL}/api/version", timeout=timeout).ok
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def ollama_status() -> dict:
+    up = _ollama_up()
+    return {"installed": up or bool(_ollama_exe()), "running": up}
+
+
+def _ensure_ollama(model: str, progress: Progress) -> None:
+    import json as _json
+    import subprocess
+
+    import requests
+
+    if not _ollama_up():
+        exe = _ollama_exe()
+        if not exe:
+            raise TranslateUnavailable("Ollama nije instalirana (winget install Ollama.Ollama ili ollama.com)")
+        progress(0.0, "Pokrećem Ollamu")
+        subprocess.Popen([exe, "serve"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         creationflags=0x08000000 if os.name == "nt" else 0)
+        for _ in range(40):
+            if _ollama_up():
+                break
+            time.sleep(0.5)
+        else:
+            raise TranslateUnavailable("Ollama se ne pokreće")
+    tags = requests.get(f"{OLLAMA_URL}/api/tags", timeout=10).json().get("models", [])
+    if any(model in (t.get("name"), t.get("model")) for t in tags):
+        return
+    progress(0.0, f"Preuzimam {model} (~8 GB, samo prvi put)")
+    with requests.post(f"{OLLAMA_URL}/api/pull", json={"model": model, "stream": True}, stream=True,
+                       timeout=None) as r:
+        r.raise_for_status()
+        for line in r.iter_lines():
+            if not line:
+                continue
+            ev = _json.loads(line)
+            if ev.get("error"):
+                raise TranslateUnavailable(ev["error"])
+            if ev.get("total"):
+                frac = ev.get("completed", 0) / ev["total"]
+                progress(frac * 0.99, f"Preuzimam {model} — {int(frac * 100)}%")
+
+
+def _gemma_code(code: str, script: str) -> str:
+    if code == "sr":
+        return "sr-Cyrl" if script == "cyrillic" else "sr-Latn"
+    return {"zh": "zh-Hans", "no": "nb"}.get(code, code)
+
+
+def gemma_translate(texts: list[str], src: str, tgt: str, model: str, script: str, progress: Progress,
+                    free_gpu: Callable[[], None] | None = None) -> list[str]:
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    import requests
+
+    if src not in L.ENGLISH or tgt not in L.ENGLISH:
+        raise TranslateUnavailable(f"TranslateGemma ne podržava {L.name(src)} → {L.name(tgt)}")
+    _ensure_ollama(model, progress)
+    if free_gpu:
+        free_gpu()  # model za govor više nije potreban, oslobodi VRAM za prevod
+    fmt = dict(sl=L.ENGLISH[src], sc=_gemma_code(src, script), tl=L.ENGLISH[tgt], tc=_gemma_code(tgt, script))
+
+    def one(text: str) -> str:
+        if not text.strip():
+            return ""
+        last: Exception | None = None
+        for attempt in range(3):
+            try:
+                r = requests.post(f"{OLLAMA_URL}/api/chat", timeout=300, json={
+                    "model": model, "stream": False, "keep_alive": "5m",
+                    "options": {"temperature": 0, "num_ctx": 2048, "num_predict": 400},
+                    "messages": [{"role": "user", "content": GEMMA_PROMPT.format(text=text.strip(), **fmt)}]})
+                r.raise_for_status()
+                out = (r.json().get("message") or {}).get("content", "")
+                out = re.sub(r"\s+", " ", out).strip().strip(_QUOTES).strip()
+                if out:
+                    return out
+            except Exception as e:  # noqa: BLE001
+                last = e
+            time.sleep(1 + attempt)
+        raise TranslateUnavailable(f"TranslateGemma ne odgovara: {last}")
+
     out = [""] * len(texts)
-    for i, tr_text in zip(owner, flat):
-        out[i] = (out[i] + " " + tr_text).strip()
-    return out
-
-
-def _nllb_batch(texts: list[str], src: str, s_code: str, t_code: str, progress: Progress) -> list[str]:
-    out: list[str] = []
-    batch = 16
-    for b in range(0, len(texts), batch):
-        part = texts[b:b + batch]
-        if src == "sr":  # NLLB je učen na srpskoj ćirilici
-            part = [lat_to_cyr(t) for t in part]
-        tokens = [[s_code] + _nllb.sp.encode(t, out_type=str) + ["</s>"] for t in part]
-        res = _nllb.translator.translate_batch(tokens, target_prefix=[[t_code]] * len(part),
-                                               beam_size=4, max_decoding_length=256, repetition_penalty=1.1)
-        for r in res:
-            toks = [t for t in r.hypotheses[0] if t not in (t_code, "</s>")]
-            out.append(_nllb.sp.decode(toks).strip())
-        progress(min(1.0, (b + batch) / len(texts)), f"Offline prevod {min(len(texts), b + batch)}/{len(texts)}")
+    done = 0
+    progress(0.0, f"Prevodim lokalno ({model})")
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futs = {ex.submit(one, t): i for i, t in enumerate(texts)}
+        for f in as_completed(futs):
+            out[futs[f]] = f.result()
+            done += 1
+            progress(done / len(texts), f"TranslateGemma {done}/{len(texts)}")
     return out
 
 
@@ -222,24 +281,30 @@ def distribute(text: str, s: float, e: float, seg: int, lang: str) -> list[dict]
 
 
 def translate_words(words: list[dict], src: str, tgt: str, *, provider: str, auto_fallback: bool,
-                    script: str, models_dir: Path, progress: Progress) -> dict:
+                    script: str, progress: Progress, free_gpu: Callable[[], None] | None = None) -> dict:
     segs = segments_from_words(words)
     texts = [s["text"] for s in segs]
     used = provider
     if not texts:
         return {"lang": tgt, "provider": used, "words": []}
+
+    def gemma() -> list[str]:
+        try:
+            return gemma_translate(texts, src, tgt, GEMMA_MODEL, script, progress, free_gpu)
+        except Exception as e:  # noqa: BLE001
+            raise RuntimeError(f"TranslateGemma prevod nije uspeo: {e}") from e
+
     if provider == "google":
         try:
             result = google_translate(texts, src, tgt, progress)
         except Exception as e:  # noqa: BLE001
             if not auto_fallback:
                 raise RuntimeError(f"Google prevod nije uspeo: {e}") from e
-            log.warning("Google nije dostupan (%s) — prelazim na offline", e)
-            progress(0.0, "Google ne radi — prelazim na offline prevod")
-            used = "offline"
-            result = nllb_translate(texts, src, tgt, models_dir, progress)
+            log.warning("Google nije dostupan (%s) — prelazim na TranslateGemma", e)
+            progress(0.0, "Google ne radi — prevodim offline (TranslateGemma)")
+            result, used = gemma(), "gemma"
     else:
-        result = nllb_translate(texts, src, tgt, models_dir, progress)
+        result, used = gemma(), "gemma"
 
     if tgt == "sr":
         result = [apply_script(t, script) for t in result]
